@@ -1,0 +1,17 @@
+export const motionTokens = {
+  ease: [0.22, 1, 0.36, 1] as const,
+  nav: 0.32,
+  press: 0.14,
+  hover: 0.18,
+  question: 0.26,
+  questionExit: 0.18,
+  content: 0.18,
+  character: 0.24,
+  selection: 0.16,
+  progress: 0.28,
+  reduced: 0.12,
+  transitionFallback: 0.7,
+  route: 0.28,
+  hero: 0.56,
+  stagger: 0.06,
+} as const;

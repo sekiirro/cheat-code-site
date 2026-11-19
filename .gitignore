@@ -1,0 +1,23 @@
+node_modules/
+dist/
+
+# Local credentials and runtime secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+.wrangler/
+*.pem
+*.key
+*.p12
+
+# Local tooling and generated review artifacts
+.agents/
+.impeccable/
+.cache/
+audit/
+reports/
+tmp/
+*.log
+*.err

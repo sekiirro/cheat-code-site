@@ -1,0 +1,41 @@
+﻿{
+  "reference": "../audit/screenshots/before-craft/home-ar-mobile.png",
+  "measurement": "../audit/design-dna-home-ar-mobile.json",
+  "design_system": {
+    "color": {
+      "background": "#050505",
+      "text": "#f7f7f7",
+      "muted": "#a7a6a6",
+      "border": "rgb(255 255 255 / .18)",
+      "surface": "#0d0d0d",
+      "glass": "linear-gradient(145deg, rgba(31,31,31,.91), rgba(5,5,5,.78) 60%)",
+      "note": "Measured image palette includes the portal video; its warm charcoal colors are not interface tokens."
+    },
+    "typography": {
+      "english_ui": "Manrope",
+      "english_display": "Inter Variable",
+      "arabic_ui": "thmanyah Sans",
+      "arabic_display": "thmanyah Serif Display",
+      "arabic_reading": "thmanyah Serif Text"
+    },
+    "spacing_px": [4, 8, 12, 16, 20, 24, 32, 40, 48, 64],
+    "radii_px": {"control": 18, "answer": 22, "card": 28, "package": 34, "pill": 999},
+    "breakpoints_px": [360, 767, 1023],
+    "motion_ms": {"press": 140, "hover": 180, "question": 260, "route": 280, "hero": 560, "stagger": 60},
+    "motion_ease": "cubic-bezier(.22, 1, .36, 1)"
+  },
+  "design_style": {
+    "mood": "restrained, cinematic, editorial, black-and-silver",
+    "composition": "full-bleed portal media with disciplined foreground typography and clear reading planes",
+    "interaction": "quiet feedback and purposeful state changes; no decorative spectacle"
+  },
+  "visual_effects": {
+    "portal_media": true,
+    "glass_surfaces": true,
+    "about_scroll_scrub": true,
+    "webgl": false,
+    "particles": false,
+    "cursor_effects": false,
+    "note": "Retain existing videos and the About scroll story."
+  }
+}

@@ -1,0 +1,2 @@
+import {defineConfig} from '@playwright/test';
+export default defineConfig({testDir:'./e2e',timeout:60000,workers:1,use:{baseURL:process.env.CHEAT_TEST_BASE_URL??'http://127.0.0.1:5178',browserName:'chromium',headless:true,launchOptions:{executablePath:process.env.CHEAT_TEST_CHROMIUM}},reporter:[['list'],['html',{open:'never',outputFolder:'audit/browser-report'}]],outputDir:'audit/test-results'});

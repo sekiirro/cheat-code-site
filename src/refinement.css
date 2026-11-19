@@ -1,0 +1,29 @@
+/* Focused refinement overrides; preserve the existing visual system. */
+@media(min-width:768px){header nav{position:absolute;left:50%;right:auto;transform:translateX(-50%)!important;justify-content:center;width:max-content}}
+.hero-actions{display:flex;gap:12px;margin-top:26px;align-items:stretch}
+.hero-actions .pill{display:inline-flex;justify-content:center;gap:12px;min-height:50px}
+.founder-strip{direction:ltr}.founder-mark{white-space:nowrap}
+@media(max-width:767px){.hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:440px}.hero-actions .pill{padding:13px 10px;font-size:13px;gap:8px;white-space:nowrap}.hero-actions .pill svg{flex-shrink:0;width:16px}.founder-strip{font-size:11px;gap:16px}}
+
+.about-static-hero{position:relative;min-height:560px;height:75svh;max-height:840px;display:flex;align-items:center;padding:140px 8vw 70px;isolation:isolate;overflow:hidden}
+.about-static-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.about-static-hero::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#050505,transparent 35%),linear-gradient(90deg,#050505b3,transparent)}
+.about-static-hero h1{max-width:720px;font-size:clamp(36px,4.8vw,68px);line-height:1.18;text-wrap:balance}
+.about-refined .founder-copy{max-width:980px;padding-block:64px 80px}.founder-copy section+section{border-top:1px solid #292929;padding-top:48px}.founder-copy p{margin-block:20px;font-size:18px;line-height:1.85;max-width:70ch}.founder-copy h2{text-wrap:balance}
+@media(max-width:767px){.about-static-hero{min-height:500px;height:70svh;padding:160px 24px 64px}.about-static-hero img{object-position:65% center}.founder-copy p{font-size:17px}.about-refined .founder-copy{padding-block:40px 64px}}
+html[dir=rtl] .hero-actions>.pill svg{transform:none}
+
+.recommendation-help{margin-top:24px;padding:28px;border:1px solid #333;border-radius:20px;background:#101010}.recommendation-help h2{font-size:24px}.recommendation-help p{color:#bcbcbc;line-height:1.7;margin:12px 0 20px}.recommendation-help .pill{gap:12px}
+
+/* Physical left/right controls always decrease/increase, including RTL. */
+.calc-bodyfat-carousel{direction:ltr}.calc-bodyfat-card{direction:inherit}html[dir=rtl] .calc-bodyfat-carousel .calc-visual-nav svg{transform:none}
+.calc-bodyfat-labels{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px}.calc-bodyfat-reference{font-size:40px!important;line-height:1.1;font-weight:700}.calc-bodyfat-band{font-size:15px!important;color:#c3c3c3}.calc-bodyfat-card.is-selected{border-color:#ddd}.calc-bodyfat-card:focus-visible{outline:2px solid white;outline-offset:5px}
+
+.calc-contact-panel{margin-block:24px 32px;background:#141414;border-color:#555}.calc-contact-panel h2{font-size:clamp(22px,2vw,28px)}.calc-contact-panel p{color:#c4c4c4}.calc-page-heading .calc-edit svg{transform:none}html[dir=rtl] .calc-page-heading .calc-edit svg{transform:rotate(180deg)}
+
+.pricing-page{padding-top:145px}.posture-guide-picker{display:grid;gap:10px;font-size:14px;margin-block:20px}.posture-guide-picker select{font:inherit;color:#f5f5f5;background:#181818;border:1px solid #555;border-radius:10px;padding:12px;width:100%;min-width:0}.posture-guide-picker select:focus-visible{outline:2px solid white;outline-offset:3px}
+@media(max-width:767px){.pricing-page{padding-top:164px}}
+
+.calc-bodyfat-mobile-controls{direction:ltr}
+
+.pricing-watermark{direction:ltr;overflow:hidden;max-width:100%}@media(max-width:767px){.pricing-watermark{font-size:22vw}}

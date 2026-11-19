@@ -1,0 +1,132 @@
+/* Shared Cheat Code accent system. Keep route styles focused on layout. */
+html { color-scheme: dark; }
+
+header nav a,
+.language,
+.text-button,
+.faq-contact-link,
+footer a {
+  transition: color var(--cc-motion-hover) var(--cc-ease-out),
+    border-color var(--cc-motion-hover) var(--cc-ease-out),
+    background-color var(--cc-motion-hover) var(--cc-ease-out);
+}
+
+.brand { color: var(--cc-ink); transition: color var(--cc-motion-hover) var(--cc-ease-out); }
+.brand:hover { color: var(--cc-accent-hover); }
+header nav a.active { color: var(--cc-ink); }
+header nav a.active::after { background: var(--cc-accent); }
+header nav a:hover,
+.language:hover,
+.text-button:hover:not(:disabled),
+.faq-contact-link:hover,
+footer a:hover { color: var(--cc-accent-hover); }
+
+/* Primary actions use red; the home entry and compact header CTA stay white. */
+.pill {
+  border-color: var(--cc-accent);
+  background: var(--cc-accent);
+  color: var(--cc-ink);
+}
+.pill:hover:not(:disabled) { border-color: var(--cc-accent-hover); background: var(--cc-accent-hover); color: #fff; }
+.pill:focus-visible { outline: 2px solid var(--cc-focus); outline-offset: 4px; }
+.header-actions > .pill.small,
+.home .hero-actions > .pill:first-child,
+.calc-contact-panel .pill {
+  border-color: var(--cc-ink);
+  background: var(--cc-ink);
+  color: var(--cc-bg);
+}
+.header-actions > .pill.small:hover:not(:disabled),
+.home .hero-actions > .pill:first-child:hover:not(:disabled),
+.calc-contact-panel .pill:hover:not(:disabled) { border-color: #fff; background: #fff; color: var(--cc-bg); }
+.pill.secondary { border-color: var(--cc-border-strong); background: transparent; color: var(--cc-ink); }
+.pill.secondary:hover:not(:disabled) { border-color: var(--cc-accent-hover); background: rgb(226 74 74 / .1); color: var(--cc-ink); }
+.pill:disabled,
+button:disabled { opacity: .48; }
+.pill:disabled {
+  border-color: var(--cc-border);
+  background: var(--cc-surface-raised);
+  color: var(--cc-subtle);
+  opacity: 1;
+}
+
+/* Selection and focus share a restrained accent while keeping readable text. */
+.answer,
+.posture-choice,
+.book-option {
+  border-color: var(--cc-border);
+  background-color: var(--cc-surface);
+  color: var(--cc-ink);
+}
+.answer.selected,
+.posture-choice.selected,
+.book-option.selected {
+  border-color: var(--cc-accent);
+  background: var(--cc-accent-soft);
+  color: var(--cc-ink);
+  box-shadow: inset 0 0 0 1px var(--cc-accent-glow);
+}
+.answer.selected .check,
+.posture-choice.selected .posture-check {
+  border-color: var(--cc-accent);
+  background: var(--cc-accent);
+  color: #fff;
+}
+.answer:focus-within,
+.book-option:focus-within,
+.posture-choice:focus-within,
+.calc-bodyfat-card:focus-visible,
+.posture-guide-picker select:focus-visible,
+.calc-unit-toggle button:focus-visible,
+.calc-icon-control:focus-visible,
+.calc-bodyfat-select-label:focus-visible {
+  outline: 2px solid var(--cc-focus);
+  outline-offset: 4px;
+}
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible { border-color: var(--cc-accent-hover); }
+input[type='checkbox'],
+input[type='radio'] { accent-color: var(--cc-accent); }
+
+.progress-track i,
+.calc-progress-track i { background: var(--cc-accent); }
+.calc-answer.selected {
+  border-color: var(--cc-accent);
+  background: var(--cc-accent-soft);
+  color: var(--cc-ink);
+  box-shadow: inset 0 0 0 1px var(--cc-accent-glow);
+}
+.calc-answer.selected .choice-number,
+.calc-choice-grid-7 .selected .answer-copy small { color: var(--cc-muted-strong); }
+.calc-number-input-wrap input:focus-visible,
+.calc-imperial-height .input-label input:focus-visible,
+.calc-contact-form input:focus-visible { outline: 2px solid var(--cc-focus); outline-offset: 3px; }
+.calc-unit-toggle button[aria-pressed='true'] { background: var(--cc-accent); color: #fff; }
+.calc-bodyfat-card.is-selected,
+.calc-bodyfat-select-label.selected { border-color: var(--cc-accent); }
+.calc-bodyfat-select-label.selected { color: var(--cc-ink); }
+.calc-result-card--primary { border-color: var(--cc-accent); }
+
+.result-card-link:hover,
+.result-card-selectable:hover { border-color: var(--cc-accent-hover); }
+.result-number { color: var(--cc-muted-strong); border-inline-start: 2px solid var(--cc-accent); padding-inline-start: 7px; }
+.faq-number { color: var(--cc-accent-hover); }
+.faq-row:has(.faq-trigger[aria-expanded='true']) .faq-chevron { color: var(--cc-accent-hover); }
+.faq-trigger:hover { color: var(--cc-ink); }
+.price-card.featured { border-color: var(--cc-accent); }
+.price-card:hover,
+.book-option:hover { border-color: var(--cc-accent-hover); }
+.feature-check { background: var(--cc-accent); color: #fff; }
+.calc-edit:hover { color: var(--cc-accent-hover); }
+
+@media (hover: hover) and (pointer: fine) {
+  .answer:hover,
+  .posture-choice:hover,
+  .calc-answer:hover,
+  .calc-icon-control:hover { border-color: var(--cc-accent-hover); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .brand:hover svg { filter: drop-shadow(0 0 8px var(--cc-accent-glow)); }
+}
