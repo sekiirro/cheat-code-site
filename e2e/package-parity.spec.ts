@@ -4,7 +4,7 @@ import fs from 'node:fs';
 fs.mkdirSync('audit/screenshots',{recursive:true});
 const hasArabic=(value:string)=>/[\u0600-\u06ff]/u.test(value);
 const hasMojibake=(value:string)=>/[\u00c0-\u00ff](?:\u00c0|\u00d8|\u00d9|\u00e2|\u00c2)/u.test(value);
-const answers={name:'Package Parity',library:'men',equipment:'gym',ageYears:'26',heightCm:'175',weightKg:'75',experienceBand:'18plus',regularLast18Months:'yes',dietConsistency:'no',goal:'hypertrophy',trainingSchedule:'four-weekly',scheduleMode:'fixed',sessionTimeCap:'90',focusPair:'chestBack',legPlacement:'any',legAttitude:'neutral',postureConcern:'no'};
+const answers={name:'Package Parity',library:'men',equipment:'gym',ageYears:'26',heightCm:'175',weightKg:'75',experienceBand:'18plus',regularLast18Months:'yes',dietConsistency:'no',goal:'hypertrophy',trainingSchedule:'four-weekly',scheduleMode:'fixed',sessionTimeCap:'90',focusPair:'chestBack',legPlacement:'any',legAttitude:'neutral',postureConcern:'no',postureIds:'[]'};
 
 for(const locale of ['en','ar'] as const){
  test(`pricing, handbook translations and locale state (${locale})`,async({page})=>{
@@ -45,7 +45,7 @@ for(const locale of ['en','ar'] as const){
   await page.evaluate(()=>document.fonts.ready);
   await page.screenshot({animations:'disabled',path:`audit/screenshots/locale-parity-pricing-${locale}.png`,fullPage:true});
 
-  await proAction.click();await expect(page.locator('.pro-book-picker input[type=radio]')).toHaveCount(5);
+  await proAction.click();await expect(page.locator('.pro-book-picker input[type=checkbox]')).toHaveCount(5);
   const optionCopy=await page.locator('.pro-book-picker .book-option-copy').allInnerTexts();
   expect(optionCopy).toHaveLength(5);expect(optionCopy.every(text=>text.trim().length>35)).toBe(true);
   expect(hasMojibake(optionCopy.join(' '))).toBe(false);

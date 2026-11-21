@@ -9,11 +9,11 @@
   --cc-subtle: #888888;
   --cc-border: #303030;
   --cc-border-strong: #626262;
-  --cc-accent: #C62828;
-  --cc-accent-hover: #E24A4A;
-  --cc-accent-soft: rgb(198 40 40 / 0.13);
-  --cc-accent-glow: rgb(226 74 74 / 0.22);
-  --cc-focus: var(--cc-accent-hover);
+  --cc-accent: #C5B28B;
+  --cc-accent-hover: #D7C7A5;
+  --cc-accent-soft: rgb(197 178 139 / 0.12);
+  --cc-accent-glow: rgb(197 178 139 / 0.14);
+  --cc-focus: #E5D8BC;
   --cc-success: #70C797;
   --cc-warning: #E5C48F;
   --cc-error: #FFB4AB;

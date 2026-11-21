@@ -48,7 +48,7 @@ for(const locale of ['en','ar'] as const){
   await expect(page).toHaveURL(/pricing/);const summaryText=(await page.locator('.split-summary').innerText()).toLocaleLowerCase();expect(summaryText).toContain(selectedBrand.toLocaleLowerCase());expect(summaryText).toContain(selectedSplit.toLocaleLowerCase());
   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await page.mouse.move(0,0);await page.screenshot({animations:'disabled',path:`${shots}/pricing-${locale}-${mobile?'mobile':'desktop'}.png`,fullPage:true});
   await page.locator('.price-card .pricing-action').nth(1).click();
-  await expect(page.locator('.pro-book-picker input[type=radio]')).toHaveCount(5);
+  await expect(page.locator('.pro-book-picker input[type=checkbox]')).toHaveCount(5);
   await page.locator('.price-card').nth(1).locator('.pricing-action').click();await expect(page.locator('.pro-book-picker')).toBeVisible();
   await page.locator('.pro-book-picker .book-option').last().click();await page.locator('.price-card').nth(1).locator('.pricing-action').click();
   await expect(page).toHaveURL(/review/);await expect(page.getByTestId('whatsapp-draft')).toHaveAttribute('aria-disabled','true');await expect(page.locator('.selection-details')).not.toContainText('not-authored');

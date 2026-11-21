@@ -39,7 +39,7 @@ test('homepage calculator CTA opens the independent calculator route in English'
  await page.goto('/');await page.getByRole('link',{name:'Calorie Calculator'}).click();
  await expect(page).toHaveURL(/\/calorie-calculator$/);await expect(page.locator('html')).toHaveAttribute('dir','ltr');
  await expect(page.getByRole('heading',{name:'What is your gender?'})).toBeVisible();await expect(page.locator('.motion-control')).toHaveCount(0);
- expect(await page.locator('.calc-progress-track i').evaluate(node=>getComputedStyle(node).backgroundColor)).toBe('rgb(198, 40, 40)');
+ expect(await page.locator('.calc-progress-track i').evaluate(node=>getComputedStyle(node).backgroundColor)).toBe('rgb(197, 178, 139)');
  expect(await page.locator('.calc-actions .next-action').evaluate(node=>getComputedStyle(node).backgroundColor)).toBe('rgb(29, 29, 29)');
  await page.locator('.language').click();await expect(page.locator('html')).toHaveAttribute('dir','rtl');
  await expect(page.getByRole('heading',{name:'\u0627\u0644\u0646\u0648\u0639\u061f'})).toBeVisible();
@@ -87,7 +87,7 @@ test('standard cutting and bulking protein follows both budget multipliers',asyn
 test('mini cut uses its fixed protein rules independent of budget and explains both choices',async({page})=>{
  for(const budget of ['low','any'] as const){
   await enterResults(page,'miniCut',budget,15);await expect(page.locator('[data-testid="calc-macro-protein"]')).toHaveAttribute('data-exact-grams','160');
-  await expect(page.getByText(budget==='low'?'With Low Budget, meeting the requested higher mini-cut protein target may take more planning. Your selected multiplier stays unchanged; you can review your goal if needed.':'Any Budget is recommended because this aggressive deficit needs particular attention to adequate protein. Low Budget is still available; its requested protein multiplier will not be changed. Expensive foods are not required.')).toBeVisible();
+  await expect(page.getByText(budget==='low'?'Remember, you will need plenty of protein. Look for affordable protein sources.':'An open budget can make an aggressive cut easier when you need more protein. You can still choose a low budget and use affordable protein sources.')).toBeVisible();
   await page.getByRole('button',{name:'Edit answers'}).click();
  }
 });

@@ -376,7 +376,7 @@ export function CalculatorPage({ locale,t,answers,setAnswers }: Props) {
   return <motion.main id="main" tabIndex={-1} className="stage calculator-stage" data-testid="calculator-questionnaire" data-calculated-height-cm={answers.heightCm??''} data-calculated-weight-kg={answers.weightKg??''} initial={{opacity:0,y:reducedMotion?0:6}} animate={{opacity:1,y:0}} transition={{duration:reducedMotion?0.1:0.2,ease:[0.22,1,0.36,1]}}>
     <div className="calculator-shell">
       <div className="calc-progress-meta"><span>{t.calcEyebrow}</span><span><bdi dir="ltr">{t.calcProgress} {formatNumber(locale,step+1)} {t.calcOf} {questions.length}</bdi></span></div>
-      <div className="progress-track calc-progress-track" role="progressbar" aria-label={`${t.calcProgress} ${formatNumber(locale,step+1)} ${t.calcOf} ${questions.length}`} aria-valuenow={step+1} aria-valuemin={1} aria-valuemax={questions.length}><i style={{width:`${percent}%`}}/></div>
+      <div className="progress-track calc-progress-track" role="progressbar" aria-label={`${t.calcProgress} ${formatNumber(locale,step+1)} ${t.calcOf} ${questions.length}`} aria-valuenow={step+1} aria-valuemin={1} aria-valuemax={questions.length}><i style={{transform:`scaleX(${percent/100})`}}/></div>
       <aside className="calc-health-notice" role="note">{c.healthConsult}</aside>
       <form onSubmit={goNext} noValidate>
         <AnimatePresence initial={false} mode="wait">

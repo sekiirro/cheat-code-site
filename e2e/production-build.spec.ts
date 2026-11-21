@@ -93,7 +93,7 @@ test('every displayed eligible recommendation reaches pricing and WhatsApp witho
    const prices=await priceCards.locator('.price bdi').allTextContents();
    expect(packageNames).toEqual(['Plus','Pro','Max']);
    expect(prices.map(Number)).toEqual([300,500,1000]);
-   await expect(priceCards.nth(0).locator('.package-no-books')).toBeVisible();
+   await expect(priceCards.nth(0).locator('.package-guide-book')).toBeVisible();
    await expect(priceCards.nth(1).locator('.book-picker-panel input[name="pro-handbook"]')).toHaveCount(5);
    await expect(priceCards.nth(2).locator('.package-books li')).toHaveCount(5);
    packagesVerified=true;

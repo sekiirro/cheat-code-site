@@ -151,7 +151,7 @@ describe('Recommendation Engine V4 approved routes',()=>{
 
  it('migrates old numeric experience and retired answers, while preserving the selected bundle',()=>{
   const old={schema:6,answers:{name:'Tester',library:'men',equipment:'gym',trainingSchedule:'four-weekly',trainingMonths:'17',regularLast18Months:'yes',affectsTraining:'yes',healthDetails:'old note',focusPair:'fullArms',dietConsistency:'yes',legPlacement:'no-dedicated',legFrequency:'2',postureIds:'["rounded-shoulders"]'},step:7,stepId:'affectsTraining',planId:'legacy',planVersion:1,packageId:'Pro',book:'nutrition',snapshot:null,revision:3,reference:'CC-OLD',timestamp:'2026-10-20T00:00:00.000Z'};
-  const d=restore(JSON.stringify(old));expect(d.schema).toBe(7);expect(d.answers.scheduleMode).toBe('fixed');expect(d.answers.experienceBand).toBe('under18');expect(d.answers.focusPair).toBe('armsShoulders');expect(d.answers.legPlacement).toBe('mixed');expect(d.planId).toBeNull();expect(d.packageId).toBe('Pro');expect(d.book).toBe('nutrition');
+  const d=restore(JSON.stringify(old));expect(d.schema).toBe(8);expect(d.answers.scheduleMode).toBe('fixed');expect(d.answers.experienceBand).toBe('under18');expect(d.answers.focusPair).toBe('armsShoulders');expect(d.answers.legPlacement).toBe('mixed');expect(d.planId).toBeNull();expect(d.packageId).toBe('Pro');expect(d.book).toBe('nutrition');
   const current=changeAnswer({...fresh(),answers:{library:'men',equipment:'gym',trainingSchedule:'five-weekly',scheduleMode:'fixed',focusPair:'chestBack'}},'library','women');
   expect(current.answers.focusPair).toBeUndefined();expect(current.answers.trainingSchedule).toBeUndefined();
   expect(parsePostureIds(serializePostureIds(['rounded-shoulders']))).toEqual(['rounded-shoulders']);

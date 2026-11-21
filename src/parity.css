@@ -133,14 +133,29 @@ header .pill.small { font-size: 15px; min-height: 44px; }
 .price-card h2 { font-size: 28px; }
 .package-copy { font-size: 15px; line-height: 1.5; }
 .price { margin-block-start: 22px; font-size: 48px; }
+.price-original { margin-inline-start: auto; color: #a8a39a; font-size: 15px; font-weight: 500; letter-spacing: 0; text-decoration-thickness: 1px; }
 .access { min-height: auto; margin-block-start: 8px; color: #f0f0f0; font-size: 16px; line-height: 1.5; }
 .app-access-description { margin-block-start: 5px; color: #b9b9b9; font-size: 14px; line-height: 1.6; }
 .package-features { display: grid; gap: 12px; margin: 20px 0 14px; padding: 0; list-style: none; font-size: 15px; line-height: 1.55; }
 .package-features li { display: flex; align-items: flex-start; gap: 10px; }
 .package-no-books { margin-block: 0 16px; color: #aaa; font-size: 14px; }
+.package-guide-book { display: flex; align-items: flex-start; gap: 10px; margin-block: 12px 18px; padding-block-start: 12px; border-top: 1px solid #383838; color: var(--cc-ink); font-size: 14px; line-height: 1.55; }
+.package-guide-book > span:last-child { display: grid; gap: 4px; }
+.package-guide-book small { color: #c4c0b8; font-size: 13px; line-height: 1.55; }
 .feature-check { flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%; background: #424242; color: #fff; display: inline-flex; align-items: center; justify-content: center; }
 .price-card .pricing-action { margin-block-start: auto; min-height: 48px; font-size: 15px; }
 .pro-book-picker { border-top: 1px solid #383838; margin-block: 12px 18px; padding-block-start: 8px; }
+.pro-book-picker .book-option input:disabled + .book-cover { opacity: .45; }
+.posture-plan-note { margin-block: 12px; padding: 13px 15px; border: 1px solid rgb(197 178 139 / .32); border-radius: 14px; background: rgb(197 178 139 / .08); color: #e3d7c0; font-size: 14px; line-height: 1.65; }
+.pricing-posture-prompt { max-width: 42ch; color: #ded2b8; font-size: 15px; line-height: 1.65; }
+.price-card.posture-recommended { border-color: var(--cc-accent); box-shadow: 0 0 0 1px rgb(197 178 139 / .22), 0 22px 70px rgb(0 0 0 / .42); }
+@media (prefers-reduced-motion: no-preference) {
+  .price-card.posture-recommended { animation: posture-plan-pulse 2.8s ease-in-out infinite; }
+}
+@keyframes posture-plan-pulse {
+  0%, 100% { box-shadow: 0 0 0 1px rgb(197 178 139 / .2), 0 22px 70px rgb(0 0 0 / .42); }
+  50% { box-shadow: 0 0 0 1px rgb(197 178 139 / .45), 0 22px 70px rgb(0 0 0 / .42), 0 0 24px rgb(197 178 139 / .12); }
+}
 .book-picker-trigger {
   width: 100%;
   min-height: 56px;
@@ -303,6 +318,11 @@ html[dir='rtl'] .price-card .price > span { direction: rtl; unicode-bidi: isolat
   .package-books small,
   .book-option-copy small { font-size: 14px; }
   .price-card .pricing-action { min-height: 50px; font-size: 16px; }
+  .price-original { margin-inline-start: auto; font-size: 13px; }
+  .pricing-posture-prompt { margin-block-start: 14px; font-size: 15px; }
+  .posture-plan-note { font-size: 15px; }
+  .package-guide-book { font-size: 15px; }
+  .package-guide-book small { font-size: 14px; }
   .faq-page { padding: 142px 20px 62px; }
   .faq-page > h1 { font-size: clamp(37px, 9.4vw, 46px); }
   .faq-list { margin-block: 32px 34px; }

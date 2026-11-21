@@ -37,13 +37,14 @@ describe('owner-approved route purchase availability',()=>{
   expect(unmapped).toBeGreaterThan(0);
  });
 
- test('Plus is the entry tier, Pro requires one chosen handbook, and Max includes all five',()=>{
+ test('Plus is the entry tier, Pro allows up to three handbooks, and Max includes all five',()=>{
   expect(packages.Plus.price).toBeLessThan(packages.Pro.price);
   expect(packages.Pro.price).toBeLessThan(packages.Max.price);
   expect(bookIds).toHaveLength(5);
   expect(handbooks('Plus',null)).toEqual([]);
   expect(handbooks('Pro',null)).toEqual([]);
   expect(handbooks('Pro','nutrition')).toEqual(['nutrition']);
+  expect(handbooks('Pro',['hypertrophy','nutrition','posture','sleep'])).toEqual(['hypertrophy','nutrition','posture']);
   expect(handbooks('Max',null)).toEqual(bookIds);
  });
 

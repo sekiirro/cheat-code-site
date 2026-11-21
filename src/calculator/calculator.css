@@ -2,7 +2,8 @@
 .calculator-shell{width:min(100%,920px);margin-inline:auto}
 .calc-progress-meta{display:flex;align-items:center;justify-content:space-between;gap:16px;color:var(--cc-muted);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
 .calc-progress-track{margin:13px 0 46px;height:2px;background:rgb(255 255 255 / .14)}
-.calc-progress-track i{background:var(--cc-ink);transition:width 240ms var(--cc-ease-out)}
+.calc-progress-track i{display:block;width:100%;height:100%;background:var(--cc-ink);transform-origin:left center;transition:transform 240ms var(--cc-ease-out)}
+[dir=rtl] .calc-progress-track i{transform-origin:right center}
 .calc-question-panel{min-height:445px;outline:none}
 .calc-question-panel>.eyebrow{display:flex;align-items:center;gap:12px;color:var(--cc-muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
 .calc-question-panel h1,.calc-page-heading h1{max-width:22ch;margin:17px 0 0;font-size:clamp(34px,4vw,50px);font-weight:500;line-height:1.12;letter-spacing:-.035em;text-wrap:balance}
@@ -59,6 +60,10 @@
 .calc-result-card{min-width:0;padding:24px;border:1px solid var(--cc-border);border-radius:var(--cc-radius-card);background:var(--cc-surface)}
 .calc-result-card h2{font-size:17px;font-weight:550;line-height:1.4}
 .calc-result-card p{max-width:68ch;margin-top:9px;color:var(--cc-muted);font-size:13px;line-height:1.7}
+.calc-results-shell .calc-guidance-note{margin-block:10px;padding:12px 15px;line-height:1.7}
+html[dir='rtl'] .calc-results-shell .calc-result-card p{font-size:15px;line-height:1.8}
+html[dir='rtl'] .calc-results-shell .calc-result-card h2{font-size:19px;line-height:1.5}
+html[dir='rtl'] .calc-results-shell .calc-guidance-note{font-size:14px;line-height:1.8}
 .calc-result-label,.calc-result-kicker{margin:0!important;color:var(--cc-muted-strong)!important;font-size:11px!important;letter-spacing:.1em;text-transform:uppercase}
 .calc-result-card--primary{padding:clamp(26px,5vw,48px);background:linear-gradient(145deg,#171717,#0b0b0b 70%);border-color:var(--cc-border-strong)}
 .calc-result-card--primary h2{margin-top:12px;font-size:clamp(22px,3vw,32px);font-weight:500;letter-spacing:-.025em}

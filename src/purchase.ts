@@ -10,9 +10,10 @@ export const packages={
 };
 export const bookIds:string[]=['hypertrophy','nutrition','posture','supplements','sleep'];
 export type HandbookId=typeof bookIds[number];
-export function handbooks(packageId:PackageId,book:string|null):string[]{
+export function handbooks(packageId:PackageId,selection:string|string[]|null):string[]{
+ const books=Array.isArray(selection)?selection:selection?[selection]:[];
  if(packageId==='Max')return [...bookIds];
- if(packageId==='Pro'&&bookIds.includes(book as HandbookId))return [book as HandbookId];
+ if(packageId==='Pro')return [...new Set(books.filter(book=>bookIds.includes(book as HandbookId)))].slice(0,3);
  return [];
 }
 
@@ -48,17 +49,18 @@ export function formatVariantSubtitle(answers:Answers,plan:Plan,locale:Locale):s
 }
 
 const packageNames:Record<PackageId,string>={Plus:'Plus',Pro:'Pro',Max:'Max'};
-function packageBenefits(id:PackageId,book:string|null):string[]{
+function packageBenefits(id:PackageId,selection:string|string[]|null):string[]{
+ const books=Array.isArray(selection)?selection:selection?[selection]:[];
  const info=packages[id],benefits=['\u0628\u0631\u0646\u0627\u0645\u062c \u062a\u062f\u0631\u064a\u0628\u064a \u0645\u0646\u0627\u0633\u0628 \u0644\u064a\u0643 \u0648\u0644\u0647\u062f\u0641\u0643'];
- if(id==='Plus')benefits.push('\u0643\u062a\u0627\u0628 GUIDE BOOK \u0641\u064a\u0647 \u062a\u0639\u0644\u064a\u0645\u0627\u062a \u0628\u0633\u064a\u0637\u0629 \u0648\u0645\u0647\u0645\u0629 \u0639\u0646 \u0623\u0647\u0645 \u0645\u0628\u0627\u062f\u0626 \u0627\u0644\u062a\u0645\u0631\u064a\u0646 \u0648\u0648\u0638\u0627\u0626\u0641 \u0627\u0644\u0639\u0636\u0644\u0627\u062a \u0648\u0627\u0644\u062a\u063a\u0630\u064a\u0629');
- if(info.customNutrition)benefits.push('نظام تغذية مخصص ليك بالكامل');
- benefits.push(`${info.months} \u0634\u0647\u0640\u0648\u0631 \u0625\u0634\u062a\u0640\u0631\u0627\u0643 \u0645\u062c\u0627\u0646\u064a \u0644\u0645\u0648\u0628\u0627\u064a\u0644 \u0623\u0628\u0644\u064a\u0643\u064a\u0634\u0646 \u062a\u0642\u062f\u0631 \u062a\u062a\u0627\u0628\u0639 \u0641\u064a\u0647 \u062a\u0637\u0648\u0631\u0643 \u0648\u0627\u0648\u0632\u0627\u0646\u0643 \u0641\u064a \u0627\u0644\u062a\u0645\u0631\u064a\u0646`);
- if(info.bookPolicy==='one'&&bookIds.includes(book as HandbookId))benefits.push(`كتاب واحد من اختيارك: ${bookTitles.ar[book as HandbookId]}`);
- if(info.bookPolicy==='all')benefits.push('الكتب التعليمية الخمسة كاملة');
+ if(id==='Plus'||id==='Pro')benefits.push('\u0643\u062a\u0627\u0628 GUIDE BOOK \u0641\u064a\u0647 \u062a\u0639\u0644\u064a\u0645\u0627\u062a \u0628\u0633\u064a\u0637\u0629 \u0648\u0645\u0647\u0645\u0629 \u0639\u0646 \u0623\u0647\u0645 \u0645\u0628\u0627\u062f\u0626 \u0627\u0644\u062a\u0645\u0631\u064a\u0646 \u0648\u0648\u0638\u0627\u0626\u0641 \u0627\u0644\u0639\u0636\u0644\u0627\u062a \u0648\u0627\u0644\u062a\u063a\u0630\u064a\u0629');
+ if(info.customNutrition)benefits.push('\u0646\u0638\u0627\u0645 \u062a\u063a\u0630\u064a\u0629 \u0645\u062e\u0635\u0635 \u0644\u064a\u0643 \u0628\u0627\u0644\u0643\u0627\u0645\u0644');
+ benefits.push(String(info.months)+' \u0634\u0647\u0640\u0648\u0631 \u0625\u0634\u062a\u0640\u0631\u0627\u0643 \u0645\u062c\u0627\u0646\u064a \u0644\u0645\u0648\u0628\u0627\u064a\u0644 \u0623\u0628\u0644\u064a\u0643\u064a\u0634\u0646');
+ if(info.bookPolicy==='one')benefits.push('\u0643\u062a\u0628 \u0627\u062e\u062a\u064a\u0627\u0631\u0643 (\u0644\u062d\u062f 3): '+(handbooks(id,books).map(book=>bookTitles.ar[book]).join('? ')||'\u0644\u0645 \u064a\u062a\u0645 \u0627\u0644\u0627\u062e\u062a\u064a\u0627\u0631 \u0628\u0639\u062f'));
+ if(info.bookPolicy==='all')benefits.push('\u0627\u0644\u0643\u062a\u0628 \u0627\u0644\u062a\u0639\u0644\u064a\u0645\u064a\u0629 \u0627\u0644\u062e\u0645\u0633\u0629 \u0643\u0627\u0645\u0644\u0629');
  return benefits;
 }
 
-export function makeDraft(answers:Answers,plan:Plan,packageId:PackageId,book:string|null,_locale:Locale,_reference?:string):string{
+export function makeDraft(answers:Answers,plan:Plan,packageId:PackageId,books:string|string[]|null,_locale:Locale,_reference?:string):string{
  const who=answers.name?.trim();
  const greeting=answers.library==='women'?'عايزة':'عايز';
  const lines=[
@@ -66,8 +68,8 @@ export function makeDraft(answers:Answers,plan:Plan,packageId:PackageId,book:str
   `${plan.brand.displayName.en} — ${plan.splitFamily.displayName.en}`,
   formatVariantSubtitle(answers,plan,'ar'),
   `الباقة: ${packageNames[packageId]}`,
-  ...packageBenefits(packageId,book).map(item=>`• ${item}.`),
-  ...((packageId==='Max'||(packageId==='Pro'&&book==='posture'))?[`الكتاب القوامي المختار: ${postureChoices.find(option=>option.value===(answers.postureGuide??parsePostureIds(answers.postureIds)[0]??'rounded-shoulders'))?.ar??postureChoices[0].ar}`]:[]),
+  ...packageBenefits(packageId,books).map(item=>`• ${item}.`),
+  ...((packageId==='Max'||(packageId==='Pro'&&handbooks(packageId,books).includes('posture')))?[`الكتاب القوامي المختار: ${postureChoices.find(option=>option.value===(answers.postureGuide??parsePostureIds(answers.postureIds)[0]??'rounded-shoulders'))?.ar??postureChoices[0].ar}`]:[]),
   'ممكن تبعتولي خطوات الاشتراك؟',
  ];
  return lines.join('\n');
