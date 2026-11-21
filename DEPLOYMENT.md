@@ -7,4 +7,4 @@ GitHub Actions deploys every push to `main`. Configure these repository Actions 
 - `CLOUDFLARE_API_TOKEN`: a Cloudflare API token with permission to deploy Workers Scripts for the target account.
 - `CLOUDFLARE_ACCOUNT_ID`: the target Cloudflare account ID.
 
-The Food Swapper preview database is intentionally excluded from production assets. Its local development endpoint is not part of the production Worker.
+The Food Swapper database is published as a static JSON asset at `public/foodswap/foods.json` and included in the production build.

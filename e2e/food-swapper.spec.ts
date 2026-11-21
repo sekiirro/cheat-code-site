@@ -4,9 +4,9 @@ import fs from 'node:fs';
 const evidence='audit/food-swapper';
 fs.mkdirSync(evidence,{recursive:true});
 
-test('Food Swapper lazy-loads the local database and compares portions by calories',async({page})=>{
+test('Food Swapper lazy-loads its public database and compares portions by calories',async({page})=>{
  const databaseRequests:string[]=[];
- page.on('request',request=>{if(request.url().includes('/__internal/foodswap/staging.json'))databaseRequests.push(request.url());});
+ page.on('request',request=>{if(request.url().includes('/foodswap/foods.json'))databaseRequests.push(request.url());});
  await page.setViewportSize({width:1440,height:960});
  await page.goto('/');
  const cta=page.getByRole('link',{name:'Food Swapper'});
@@ -15,6 +15,7 @@ test('Food Swapper lazy-loads the local database and compares portions by calori
  await cta.click();
  await expect(page).toHaveURL(/\/food-swapper$/);
  await expect(page.getByRole('heading',{name:'Food Swapper'})).toBeVisible();
+ await expect(page.locator('.food-swap-preview')).toContainText('USDA SR Legacy estimates');
  await expect(page.getByTestId('food-swap-record-count')).toContainText('2,000');
  expect(databaseRequests).toHaveLength(1);
 

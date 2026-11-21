@@ -12,18 +12,19 @@ const output='audit/production-build';
 const internalCustomerLabels=/provisional|unpublished|not published|missing (?:program )?file|file mapping|asset.?unmapped|not authored|metadata only|needs review|pending owner|fulfillment|\u0645\u0628\u062f\u0626\u064a|\u063a\u064a\u0631 \u0645\u0646\u0634\u0648\u0631|\u0631\u0628\u0637 \u0627\u0644\u0645\u0644\u0641|\u0628\u064a\u0627\u0646\u0627\u062a \u0641\u0642\u0637/i;
 fs.mkdirSync(output,{recursive:true});
 
-test('the production build keeps the unapproved Food Swapper and its staging data unavailable',async({page})=>{
+test('the production build serves Food Swapper and its public food database',async({page})=>{
  const base=process.env.CHEAT_TEST_BASE_URL??'http://127.0.0.1:4173';
- const origin=new URL(base).origin,stagingRequests:string[]=[],pageErrors:string[]=[];
- page.on('request',request=>{if(request.url().includes('/__internal/foodswap/staging.json'))stagingRequests.push(request.url());});
+ const origin=new URL(base).origin,databaseRequests:string[]=[],pageErrors:string[]=[];
+ page.on('request',request=>{if(request.url().includes('/foodswap/foods.json'))databaseRequests.push(request.url());});
  page.on('pageerror',error=>pageErrors.push(error.message));
  await page.route('**/*',async route=>{
   if(new URL(route.request().url()).origin!==origin){await route.abort();return;}
   await route.continue();
  });
  await page.goto(new URL('/food-swapper',base).toString());
- await expect(page.getByRole('heading',{name:'Food Swapper'})).toHaveCount(0);
- expect(stagingRequests).toEqual([]);
+ await expect(page.getByRole('heading',{name:'Food Swapper'})).toBeVisible();
+ await expect(page.getByTestId('food-swap-record-count')).toContainText('2,000');
+ expect(databaseRequests).toHaveLength(1);
  expect(pageErrors).toEqual([]);
 });
 
