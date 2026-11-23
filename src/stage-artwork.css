@@ -28,7 +28,7 @@
   position: absolute;
   display: grid;
   inset-block-end: 0;
-  inset-inline-end: clamp(0px, 4vw, 76px);
+  inset-inline-start: clamp(0px, 4vw, 76px);
   width: fit-content;
   height: fit-content;
   max-height: 96svh;
@@ -47,9 +47,12 @@
   object-position: center bottom;
 }
 
-html[dir="rtl"] .stage-background,
-html[dir="rtl"] .stage-character-frame {
+html[dir="rtl"] .stage-background {
   transform: scaleX(-1);
+}
+
+html[dir="ltr"] .stage-character {
+  scale: -1 1;
 }
 
 
@@ -57,6 +60,8 @@ html[dir="rtl"] .stage-character-frame {
 .results-content {
   position: relative;
   z-index: 1;
+  margin-inline-start: auto;
+  margin-inline-end: 0;
 }
 
 .quiz-content {
@@ -72,13 +77,6 @@ html[dir="rtl"] .stage-character-frame {
 .results-content {
   width: min(48vw, 660px);
   max-width: 660px;
-}
-
-/* Keep the onboarding column anchored in its approved physical position while Arabic text inherits RTL. */
-html[dir="rtl"] .quiz-content,
-html[dir="rtl"] .results-content {
-  margin-right: auto;
-  margin-left: 0;
 }
 
 .quiz-content .progress-meta {
@@ -231,7 +229,8 @@ html[dir="rtl"] .results-content {
   }
 
   .stage-character-frame {
-    inset-inline-end: 0;
+    inset-inline-start: 0;
+    inset-inline-end: auto;
     max-height: 90svh;
     max-width: 54vw;
   }
@@ -270,16 +269,16 @@ html[dir="rtl"] .results-content {
   }
 
   .stage-character-frame {
-    left: 50%;
-    right: auto;
+    inset-inline-start: 0;
+    inset-inline-end: auto;
     inset-block-start: calc(env(safe-area-inset-top, 0px) + var(--character-top));
     inset-block-end: auto;
-    width: min(100vw, 480px);
+    width: min(78vw, 390px);
     height: var(--character-height);
     max-width: none;
     max-height: none;
     overflow: hidden;
-    translate: -50% 0;
+    translate: none;
   }
 
   .stage-character {

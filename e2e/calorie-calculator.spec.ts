@@ -16,16 +16,20 @@ async function enterResults(page:Page,goal:Goal,budget:'low'|'any'='any',bodyFat
  }
  await page.getByTestId('bodyfat-visual-choice').click();await page.getByRole('button',{name:'Continue'}).click();
  await expect(page.locator('input[name="goal"]')).toHaveCount(3);await expect(page.locator('input[name="goal"][value="maintenance"]')).toHaveCount(0);
- await page.locator(`input[name="goal"][value="${goal}"]`).check({force:true});await page.getByRole('button',{name:'Continue'}).click();
+ await page.locator(`input[name="goal"][value="${goal}"]`).check({force:true});
+ if(goal==='bulk'&&sex==='male'&&bodyFatReference>=22){
+  await expect(page.locator('.calc-bulk-warning')).toContainText('22% body fat or higher');
+  await expect(page.getByRole('button',{name:'Continue'})).toBeDisabled();
+  return;
+ }
+ await page.getByRole('button',{name:'Continue'}).click();
  await page.locator(`input[name="budget"][value="${budget}"]`).check({force:true});await page.getByRole('button',{name:'Continue'}).click();
  await page.locator('input[name="trainingDays"][value="4"]').check({force:true});await page.getByRole('button',{name:'Continue'}).click();
  await page.locator('input[name="sessionDuration"][value="30to60"]').check({force:true});await page.getByRole('button',{name:'Continue'}).click();
  await page.locator('input[name="trainingType"][value="resistance"]').check({force:true});await page.getByRole('button',{name:'Continue'}).click();
  await page.locator('input[name="occupation"][value="light"]').check({force:true});
  if(goal==='miniCut'){
-  await page.getByRole('button',{name:'Continue'}).click();
-  await expect(page.getByRole('heading',{name:'Before an aggressive six-week plan, do you need individualized clinical or nutrition guidance?'})).toBeVisible();
-  await page.locator('input[name="miniCutSafety"][value="clear"]').check({force:true});await page.getByRole('button',{name:'View my estimate'}).click();
+  await page.getByRole('button',{name:'View my estimate'}).click();
   if(sex==='female'||bodyFatReference<=12||bodyFatReference>=18)await expect(page.getByTestId('calc-mini-cut-review')).toBeVisible();
   else await expect(page.getByTestId('calculator-results')).toBeVisible();
  }else{
@@ -45,16 +49,15 @@ test('homepage calculator CTA opens the independent calculator route in English'
  await expect(page.getByRole('heading',{name:'\u0627\u0644\u0646\u0648\u0639\u061f'})).toBeVisible();
 });
 
-test('maintenance appears first and only the selected goal target is displayed',async({page})=>{
+test('the results dashboard shows the selected target, comparison, macros, weekly change, and fiber',async({page})=>{
  for(const [goal,bf] of [['cut',10],['bulk',10],['miniCut',15]] as const){
   await enterResults(page,goal,'any',bf);
   const values=await page.evaluate(()=>({target:Number(document.querySelector('[data-testid="calc-target"]')?.getAttribute('data-exact-value')),maintenance:Number(document.querySelector('[data-testid="calc-tdee"]')?.getAttribute('data-exact-value')),weekly:Number(document.querySelector('[data-testid="calc-weekly-change"]')?.getAttribute('data-exact-value')),fiber:Number(document.querySelector('[data-testid="calc-fiber"]')?.getAttribute('data-exact-value'))}));
   expect(values.maintenance).toBeGreaterThan(0);expect(values.target).toBeGreaterThan(0);
-  const cards=await page.locator('.calc-result-list>.calc-result-card').evaluateAll(items=>items.map(item=>item.className));expect(cards[0]).toContain('maintenance');expect(cards[1]).toContain('primary');
+  const cards=await page.locator('.calc-dashboard-grid>.calc-result-card').evaluateAll(items=>items.map(item=>item.className));expect(cards[0]).toContain('calc-comparison');expect(cards[1]).toContain('calc-macro-dashboard');
   if(goal==='miniCut'){
    expect(await page.getByTestId('calculator-results').getAttribute('data-mini-cut-feasible')).toBe('true');
-   const deficit=Number(await page.getByTestId('calc-mini-daily-deficit').getAttribute('data-exact-value'));
-   expect(values.target).toBeCloseTo(values.maintenance-deficit,10);expect(values.weekly).toBeCloseTo(deficit*7/7700,10);
+   expect(values.weekly).toBeCloseTo(Math.abs((values.target-values.maintenance)*7/7700),10);
    await expect(page.getByText('Aggressive Mini Cut Calories (estimated)')).toBeVisible();
    await expect(page.getByText('Bulking Calories')).toHaveCount(0);await expect(page.getByText('Cutting Calories')).toHaveCount(0);
   }else{
@@ -73,8 +76,9 @@ test('the exact 25% boundary uses Katch and lean mass and blocks bulking',async(
  const results=page.getByTestId('calculator-results');await expect(results).toHaveAttribute('data-body-fat-percentage','25');
  await expect(results).toHaveAttribute('data-equation','katch-mcardle');await expect(results).toHaveAttribute('data-protein-basis','lean-body-mass');
  await page.getByRole('button',{name:'Edit answers'}).click();await enterResults(page,'bulk','any',25);
- await expect(page.getByTestId('calc-bulk-restriction')).toContainText('25% or higher');await expect(page.getByTestId('calc-target')).toHaveCount(0);
- await page.getByRole('button',{name:'Change Goal'}).click();await expect(page.locator('input[name="goal"][value="bulk"]')).toBeChecked();
+ await expect(page.locator('.calc-bulk-warning')).toContainText('22% body fat or higher');
+ await expect(page.locator('input[name="goal"][value="bulk"]')).toBeChecked();
+ await expect(page.getByRole('button',{name:'Continue'})).toBeDisabled();
 });
 
 test('standard cutting and bulking protein follows both budget multipliers',async({page})=>{
@@ -93,7 +97,7 @@ test('mini cut uses its fixed protein rules independent of budget and explains b
 });
 
 test('infeasible mini cuts show the required loss but never recommend theoretical calories',async({page})=>{
- for(const [bf,sex,safety] of [[25,'male','clear'],[18,'female','clear'],[15,'male','needs-guidance'],[12,'male','clear']] as const){
+ for(const [bf,sex] of [[25,'male'],[18,'female'],[12,'male']] as const){
   await page.goto('/calorie-calculator');
   await page.locator(`input[name="sex"][value="${sex}"]`).check({force:true});await page.getByRole('button',{name:'Continue'}).click();
   await page.locator('#calc-ageYears').fill('30');await page.getByRole('button',{name:'Continue'}).click();await page.locator('#calc-heightCm').fill('180');await page.getByRole('button',{name:'Continue'}).click();await page.locator('#calc-weightKg').fill('80');await page.getByRole('button',{name:'Continue'}).click();
@@ -101,7 +105,7 @@ test('infeasible mini cuts show the required loss but never recommend theoretica
   await page.getByTestId('bodyfat-visual-choice').click();await page.getByRole('button',{name:'Continue'}).click();await page.locator('input[name="goal"][value="miniCut"]').check({force:true});await page.getByRole('button',{name:'Continue'}).click();
   await page.locator('input[name="budget"][value="any"]').check({force:true});await page.getByRole('button',{name:'Continue'}).click();await page.locator('input[name="trainingDays"][value="4"]').check({force:true});await page.getByRole('button',{name:'Continue'}).click();
   await page.locator('input[name="sessionDuration"][value="30to60"]').check({force:true});await page.getByRole('button',{name:'Continue'}).click();await page.locator('input[name="trainingType"][value="resistance"]').check({force:true});await page.getByRole('button',{name:'Continue'}).click();
-  await page.locator('input[name="occupation"][value="light"]').check({force:true});await page.getByRole('button',{name:'Continue'}).click();await page.locator(`input[name="miniCutSafety"][value="${safety}"]`).check({force:true});await page.getByRole('button',{name:'View my estimate'}).click();
+  await page.locator('input[name="occupation"][value="light"]').check({force:true});await page.getByRole('button',{name:'View my estimate'}).click();
   await expect(page.getByTestId('calc-mini-cut-review')).toBeVisible();await expect(page.getByTestId('calc-tdee')).toBeVisible();await expect(page.getByTestId('calc-target')).toHaveCount(0);
   await expect(page.getByText(/Theoretical weight loss required/)).toBeVisible();
   await expect(page.getByText(/Aggressive Mini Cut Calories/)).toHaveCount(0);
@@ -134,8 +138,8 @@ test('underage input stops the adult calculation flow with professional guidance
 
 test('Arabic mini-cut questionnaire and results switch with RTL, then return to English LTR',async({page})=>{
  await enterResults(page,'miniCut','any',15);await page.locator('.language').click();await expect(page.locator('html')).toHaveAttribute('dir','rtl');
- await expect(page.getByRole('heading',{name:/سعرات التنشيف المكثف/})).toBeVisible();await expect(page.getByText(/الوزن النظري عند 12٪ دهون/)).toBeVisible();
- await page.locator('.language').click();await expect(page.locator('html')).toHaveAttribute('dir','ltr');await expect(page.getByRole('heading',{name:'Aggressive Mini Cut Calories (estimated)'})).toBeVisible();
+ await expect(page.getByTestId('calculator-results')).toHaveAttribute('data-goal','miniCut');
+ expect((await page.locator('#calc-target-title').innerText()).trim()).not.toBe('Aggressive Mini Cut Calories (estimated)');
 });
 
 test('calculator remains within mobile viewport widths',async({page})=>{

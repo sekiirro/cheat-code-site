@@ -12,11 +12,11 @@ for(const locale of ['en','ar'] as const){
   const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
   await page.goto('/start');await page.evaluate(()=>document.fonts.ready);
   await expect(page.locator('html')).toHaveAttribute('dir',locale==='en'?'ltr':'rtl');
-  const totalQuestions=17;
+  const totalQuestions=14;
   const textByQuestion:string[]=[];
   const submit=page.locator('.quiz-actions button[type=submit]');
   for(let step=0;step<totalQuestions;step++){
-   const panel=page.locator('.question-panel');
+   const panel=page.locator('.question-panel').last();
    const title=await panel.locator('h1').innerText();
    const helper=await panel.locator('.helper').innerText();
    const options=await panel.locator('.answer').allInnerTexts();
@@ -29,9 +29,7 @@ for(const locale of ['en','ar'] as const){
    if(await panel.locator('[name=ageYears]').count()){
     const age=panel.locator('[name=ageYears]');await expect(age).toHaveAttribute('type','text');await expect(age).toHaveAttribute('inputmode','numeric');
    }
-   if(await panel.locator('[name=heightCm]').count()){
-    for(const name of ['heightCm','weightKg']){await expect(panel.locator(`[name=${name}]`)).toHaveAttribute('type','text');await expect(panel.locator(`[name=${name}]`)).toHaveAttribute('inputmode','decimal');}
-   }
+   await expect(panel.locator('[name=heightCm],[name=weightKg]')).toHaveCount(0);
    if(await panel.locator('input[name=experienceBand]').count())await expect(panel.locator('input[name=experienceBand]')).toHaveCount(2);
 
    if(step===9){
@@ -65,11 +63,10 @@ for(const locale of ['en','ar'] as const){
     const fieldNames=await fields.evaluateAll(nodes=>nodes.map(node=>(node as HTMLInputElement).name));
     if(fieldNames.includes('name'))await panel.locator('[name=name]').fill('Parity Tester');
     else if(fieldNames.includes('ageYears'))await panel.locator('[name=ageYears]').fill('27');
-    else if(fieldNames.includes('heightCm')){await panel.locator('[name=heightCm]').fill('170');await panel.locator('[name=weightKg]').fill('68');}
     else throw new Error(`Unexpected questionnaire input at step ${step+1} (${count} fields).`);
    }
    await expect(submit).toBeVisible();await submit.click();
-   if(step<totalQuestions-1){await expect(panel.locator('h1')).not.toHaveText(title,{timeout:5000});await expect(submit).toBeEnabled();}
+   if(step<totalQuestions-1){await expect(page.locator('.question-panel').last().locator('h1')).not.toHaveText(title,{timeout:5000});await expect(submit).toBeEnabled();}
   }
   await expect(page).toHaveURL(/results/);
   expect(textByQuestion).toHaveLength(totalQuestions);

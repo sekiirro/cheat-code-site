@@ -10,15 +10,14 @@ async function seed(page:any,answers:Record<string,string>,stepId:string,locale=
  await page.addInitScript(({initialAnswers,id,language}:any)=>{sessionStorage.setItem('cc-draft',JSON.stringify({schema:7,answers:initialAnswers,step:0,stepId:id,planId:null,planVersion:null,packageId:null,book:null,snapshot:null,revision:0,reference:'CC-CORRECTIONS',timestamp:'2026-10-22T00:00:00.000Z'}));sessionStorage.setItem('cc-locale',language);},{initialAnswers:answers,id:stepId,language:locale});
 }
 
-test('numeric answers use typing-friendly controls and retain decimals without wheel changes',async({page})=>{
+test('age uses a typing-friendly control without wheel changes and skips removed measurements',async({page})=>{
  const answers={...completeAnswers};delete answers.ageYears;
  await seed(page,answers,'ageYears');await page.setViewportSize({width:390,height:844});await page.goto('/start');
  const age=page.locator('[name=ageYears]');await expect(age).toHaveAttribute('type','text');await expect(age).toHaveAttribute('inputmode','numeric');
  await age.fill('29');await age.focus();await page.mouse.wheel(0,500);await expect(age).toHaveValue('29');
  await expect(page.locator('input[type=number]')).toHaveCount(0);await page.locator('.next-action').click();
- const height=page.locator('[name=heightCm]'),weight=page.locator('[name=weightKg]');
- await expect(height).toHaveAttribute('inputmode','decimal');await expect(weight).toHaveAttribute('inputmode','decimal');
- await height.fill('172.5');await weight.fill('68.5');await page.locator('.next-action').click();
+ await expect(page.locator('[name=experienceBand]')).toHaveCount(2);
+ await expect(page.locator('[name=heightCm],[name=weightKg]')).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 

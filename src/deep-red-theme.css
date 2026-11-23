@@ -20,11 +20,17 @@ header nav a:hover,
 .text-button:hover:not(:disabled),
 .faq-contact-link:hover,
 footer a:hover { color: var(--cc-accent-hover); }
+.language,
+.text-button { color: var(--cc-accent-hover); }
+.faq-trigger { color: var(--cc-ink); }
+.food-swap-page .food-swap-text-button,
+.food-swap-page .food-swap-text-button:hover { border-color: var(--cc-accent-hover); color: var(--cc-ink); }
+.calc-icon-control { border-color: var(--cc-accent-hover); background: rgb(255 255 255 / .06); }
 
 /* Primary actions use red; the home entry and compact header CTA stay white. */
 .pill {
-  border-color: var(--cc-accent);
-  background: var(--cc-accent);
+  border-color: var(--cc-accent-hover);
+  background: var(--cc-accent-hover);
   color: #111;
 }
 .pill:hover:not(:disabled) { border-color: var(--cc-accent-hover); background: var(--cc-accent-hover); color: #111; }
@@ -39,7 +45,7 @@ footer a:hover { color: var(--cc-accent-hover); }
 .header-actions > .pill.small:hover:not(:disabled),
 .home .hero-actions > .pill:first-child:hover:not(:disabled),
 .calc-contact-panel .pill:hover:not(:disabled) { border-color: #fff; background: #fff; color: var(--cc-bg); }
-.pill.secondary { border-color: var(--cc-border-strong); background: transparent; color: var(--cc-ink); }
+.pill.secondary { border-color: var(--cc-accent-hover); background: var(--cc-accent-soft); color: var(--cc-ink); }
 .pill.secondary:hover:not(:disabled) { border-color: var(--cc-accent-hover); background: var(--cc-accent-soft); color: var(--cc-ink); }
 .pill:disabled,
 button:disabled { opacity: .48; }
@@ -86,7 +92,15 @@ button:disabled { opacity: .48; }
 }
 input:focus-visible,
 textarea:focus-visible,
-select:focus-visible { border-color: var(--cc-accent-hover); }
+select:focus-visible,
+input:not([type='checkbox']):not([type='radio']):is(:hover, :focus),
+textarea:is(:hover, :focus),
+select:is(:hover, :focus) {
+  border-color: var(--cc-accent-hover);
+  outline: 0;
+  background-color: var(--cc-accent-soft);
+  box-shadow: none;
+}
 input[type='checkbox'],
 input[type='radio'] { accent-color: var(--cc-accent); }
 
@@ -100,6 +114,13 @@ input[type='radio'] { accent-color: var(--cc-accent); }
 }
 .quiz-content .answer:hover { border-color: var(--cc-border-strong); background: var(--cc-surface-raised); }
 .quiz-content .answer.selected:hover { border-color: var(--cc-accent); background: var(--cc-accent-soft); }
+.answer:hover:not(.selected),
+.calc-answer:hover:not(.selected),
+.book-option:hover:not(.selected),
+.posture-choice:hover:not(.selected),
+.result-card-link:hover,
+.result-card-selectable:hover { background: var(--cc-surface-raised); }
+.calc-answer.selected:hover { border-color: var(--cc-accent); background: var(--cc-accent-soft); color: var(--cc-ink); }
 .answer.selected:focus-within,
 .posture-choice.selected:focus-within,
 .book-option.selected:focus-within { outline-offset: 0; }
@@ -109,7 +130,10 @@ input[type='radio'] { accent-color: var(--cc-accent); }
 .calc-choice-grid-7 .selected .answer-copy small { color: var(--cc-muted-strong); }
 .calc-number-input-wrap input:focus-visible,
 .calc-imperial-height .input-label input:focus-visible,
-.calc-contact-form input:focus-visible { outline: 2px solid var(--cc-focus); outline-offset: 3px; }
+.calc-contact-form input:focus-visible,
+.posture-guide-picker select:focus-visible { outline: 0; outline-offset: 0; }
+.food-swap-search-wrap:focus-within,
+.food-swap-amount-input:focus-within { border-color: var(--cc-accent-hover); background-color: var(--cc-accent-soft); box-shadow: none; }
 .calc-unit-toggle button[aria-pressed='true'] { background: var(--cc-accent); color: #fff; }
 .calc-bodyfat-card.is-selected,
 .calc-bodyfat-select-label.selected { border-color: var(--cc-accent); }

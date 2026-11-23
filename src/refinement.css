@@ -3,7 +3,7 @@
 .hero-actions{display:flex;gap:12px;margin-top:26px;align-items:stretch}
 .hero-actions .pill{display:inline-flex;justify-content:center;gap:12px;min-height:50px}
 .founder-strip{direction:ltr}.founder-mark{white-space:nowrap}
-@media(max-width:767px){.hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:440px}.hero-actions .pill{padding:13px 10px;font-size:13px;gap:8px;white-space:nowrap}.hero-actions .pill svg{flex-shrink:0;width:16px}.founder-strip{font-size:11px;gap:16px}}
+@media(max-width:767px){.hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:440px}.hero-actions .pill{padding:13px 10px;font-size:13px;gap:8px;white-space:normal}.hero-actions .pill svg{flex-shrink:0;width:16px}.hero-actions .food-swap-home-cta{grid-column:1/-1;justify-self:start}.founder-strip{font-size:11px;gap:16px}}
 
 .about-static-hero{position:relative;min-height:560px;height:75svh;max-height:840px;display:flex;align-items:center;padding:140px 8vw 70px;isolation:isolate;overflow:hidden}
 .about-static-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}

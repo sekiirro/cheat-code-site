@@ -31,13 +31,14 @@ describe('final calculator product rules',()=>{
     expect(result.proteinMultiplier).toBe(multiplier);expect(result.protein.grams).toBe(80*multiplier);
   });
 
-  test('bulking is blocked at exactly 25% and above without a target or changing the requested goal',()=>{
-    for(const bodyFatPercentage of [25,25.1]){
-      const input={...base,goal:'bulk' as const,bodyFatPercentage,bodyFatRange:bodyFatPercentage===25?'bf_20_25' as const:'bf_25_30' as const};
+  test('bulking is blocked for men at 22% and above without changing the requested goal',()=>{
+    for(const bodyFatPercentage of [22,25,25.1]){
+      const input={...base,goal:'bulk' as const,bodyFatPercentage,bodyFatRange:bodyFatPercentage<=25?'bf_20_25' as const:'bf_25_30' as const};
       expect(()=>calculateTargets(input)).toThrowError(expect.objectContaining({code:'bulk-restriction'}));
       expect(input.goal).toBe('bulk');
     }
-    expect(complete(calculateTargets({...base,goal:'bulk',bodyFatPercentage:24.9,bodyFatRange:'bf_20_25'})).targetKcal).toBeGreaterThan(0);
+    expect(complete(calculateTargets({...base,goal:'bulk',bodyFatPercentage:21.9,bodyFatRange:'bf_20_25'})).targetKcal).toBeGreaterThan(0);
+    expect(complete(calculateTargets({...base,sex:'female',goal:'bulk',bodyFatPercentage:30,bodyFatRange:'bf_25_30'})).targetKcal).toBeGreaterThan(0);
   });
 
   test('normal cutting and bulking use 15% deficit and 10% surplus; maintenance is informational only',()=>{
@@ -146,6 +147,8 @@ describe('final calculator product rules',()=>{
     const imperial=centimetersToFeetAndInches(180.34);expect(imperial.feet).toBe(5);expect(imperial.inches).toBeCloseTo(11,8);
     const fromAnswers=inputFromAnswers({sex:'male',ageYears:'30',heightCm:'180',weightKg:'80',bodyFatRange:'bf_20_25',bodyFatPercentage:'25',goal:'miniCut',budget:'any',trainingDays:'3',sessionDuration:'30to60',trainingType:'mixed',occupation:'light',miniCutSafety:'clear'});
     expect(fromAnswers?.bodyFatPercentage).toBe(25);expect(fromAnswers?.miniCutSafety).toBe('clear');
+    const withoutRemovedScreening=inputFromAnswers({sex:'male',ageYears:'30',heightCm:'180',weightKg:'80',bodyFatRange:'bf_20_25',bodyFatPercentage:'25',goal:'miniCut',budget:'any',trainingDays:'3',sessionDuration:'30to60',trainingType:'mixed',occupation:'light'});
+    expect(withoutRemovedScreening?.miniCutSafety).toBe('clear');
   });
 });
 

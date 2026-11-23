@@ -35,28 +35,31 @@ test('question artwork follows the 13 stable question slots, with topic art for 
  }
 });
 
-test('language switching mirrors only the artwork and preserves the question panel position',async({page})=>{
+test('language switching mirrors the character toward the questionnaire in both directions',async({page})=>{
  await page.setViewportSize({width:1440,height:900});
  await seed(page,'en','quiz','name',false);
  const panel=page.locator('.quiz-content');
  const before=await panel.boundingBox();
  const figure=page.locator('.stage-character-frame');
  const figureBefore=await figure.boundingBox();
- expect(figureBefore!.x).toBeGreaterThan(before!.x+before!.width-20);
+ expect(before!.x+before!.width/2).toBeGreaterThan(720);
+ expect(figureBefore!.x+figureBefore!.width/2).toBeLessThan(720);
+ await expect(page.locator('.stage-character')).toHaveCSS('scale','-1 1');
  await page.locator('.language').click();
  await expect(page.locator('html')).toHaveAttribute('dir','rtl');
  await expect(page.locator('.stage-background')).toHaveCSS('transform','matrix(-1, 0, 0, 1, 0, 0)');
- await expect(page.locator('.stage-character-frame')).toHaveCSS('transform','matrix(-1, 0, 0, 1, 0, 0)');
+ await expect(page.locator('.stage-character')).toHaveCSS('scale','none');
  await expect(page.locator('.question-panel h1')).toHaveCSS('transform','matrix(1, 0, 0, 1, 0, 0)');
  const after=await panel.boundingBox();
  const figureAfter=await figure.boundingBox();
  expect(after?.width).toBe(before?.width);
- expect(after?.x).toBe(before?.x);
+ expect(after!.x+after!.width/2).toBeLessThan(720);
+ expect(figureAfter!.x+figureAfter!.width/2).toBeGreaterThan(720);
  expect(figureAfter?.width).toBe(figureBefore?.width);
  await page.locator('.language').click();
  await expect(page.locator('html')).toHaveAttribute('dir','ltr');
  await expect(page.locator('.stage-background')).toHaveCSS('transform','none');
- await expect(page.locator('.stage-character-frame')).toHaveCSS('transform','none');
+ await expect(page.locator('.stage-character')).toHaveCSS('scale','-1 1');
 });
 
 for(const locale of ['en','ar'] as const){
@@ -71,29 +74,29 @@ for(const locale of ['en','ar'] as const){
     const frame=document.querySelector<HTMLElement>('.stage-character-frame')!;
     const card=document.querySelector<HTMLElement>('.quiz-content')!;
     const bg=background.getBoundingClientRect(),figure=character.getBoundingClientRect(),frameBox=frame.getBoundingClientRect(),panel=card.getBoundingClientRect();
-    return {scrollWidth:document.documentElement.scrollWidth,viewport:innerWidth,bg:{x:bg.x,y:bg.y,width:bg.width,height:bg.height,fit:getComputedStyle(background).objectFit,transform:getComputedStyle(background).transform},figure:{x:frameBox.x,y:frameBox.y,width:frameBox.width,height:frameBox.height,transform:getComputedStyle(frame).transform,fit:getComputedStyle(character).objectFit,position:getComputedStyle(character).objectPosition,center:frameBox.x+frameBox.width/2},panel:{x:panel.x,y:panel.y,right:panel.right,bottom:panel.bottom},direction:getComputedStyle(document.documentElement).direction};
+    return {scrollWidth:document.documentElement.scrollWidth,viewport:innerWidth,bg:{x:bg.x,y:bg.y,width:bg.width,height:bg.height,fit:getComputedStyle(background).objectFit,transform:getComputedStyle(background).transform},figure:{x:frameBox.x,y:frameBox.y,width:frameBox.width,height:frameBox.height,scale:getComputedStyle(character).scale,fit:getComputedStyle(character).objectFit,position:getComputedStyle(character).objectPosition,center:frameBox.x+frameBox.width/2},panel:{x:panel.x,y:panel.y,right:panel.right,bottom:panel.bottom},direction:getComputedStyle(document.documentElement).direction};
    });
    expect(geometry.scrollWidth,`horizontal scroll at ${size.label}`).toBeLessThanOrEqual(size.width);
    expect(geometry.bg).toMatchObject({x:0,y:0,width:size.width,fit:'cover'});
    expect(geometry.bg.height).toBeGreaterThanOrEqual(size.height);
    expect(geometry.direction).toBe(locale==='ar'?'rtl':'ltr');
    expect(geometry.bg.transform).toBe(locale==='ar'?'matrix(-1, 0, 0, 1, 0, 0)':'none');
-   if(locale==='ar')expect(geometry.figure.transform).toBe('matrix(-1, 0, 0, 1, 0, 0)');
-   else expect(geometry.figure.transform).toBe('none');
+   expect(geometry.figure.scale).toBe(locale==='en'?'-1 1':'none');
    if(size.width<=767){
     if(locale==='en'){
      const overlap=geometry.figure.y+geometry.figure.height-geometry.panel.y;
      expect(overlap).toBeGreaterThan(30);
      expect(overlap).toBeLessThan(52);
     }
-    expect(geometry.figure.center).toBeCloseTo(size.width/2,0);
+    if(locale==='en')expect(geometry.figure.center).toBeLessThanOrEqual(size.width/2);
+    else expect(geometry.figure.center).toBeGreaterThan(size.width/2);
     expect(geometry.figure.fit).toBe('cover');
     expect(geometry.figure.position).toContain('0%');
     const fade=await page.locator('.stage-character').evaluate(el=>getComputedStyle(el).maskImage||getComputedStyle(el).webkitMaskImage);
     expect(fade).toContain('linear-gradient');
    }
-   else if(locale==='en')expect(geometry.figure.x).toBeGreaterThan(geometry.panel.right-(size.width===768?40:20));
-   else expect(geometry.figure.x+geometry.figure.width).toBeLessThanOrEqual(size.width);
+   else if(locale==='en')expect(geometry.figure.center).toBeLessThan((geometry.panel.x+geometry.panel.right)/2);
+   else expect(geometry.figure.center).toBeGreaterThan((geometry.panel.x+geometry.panel.right)/2);
    if(viewports.some(item=>item.label===size.label)){
     await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
     await page.screenshot({animations:'disabled',path:`${shots}/quiz-${locale}-${size.label}.png`});
@@ -103,8 +106,8 @@ for(const locale of ['en','ar'] as const){
    await page.setViewportSize(size);await seed(page,locale,'results');
    await expect(page.locator('.stage-artwork')).toHaveAttribute('data-character','result');
    await expect(page.locator('.stage-character')).toHaveAttribute('src','/media/questionnaire/result.png');
-    const transform=await page.locator('.stage-character-frame').evaluate(el=>getComputedStyle(el).transform);
-   expect(transform).toBe(locale==='ar'?'matrix(-1, 0, 0, 1, 0, 0)':'none');
+    const scale=await page.locator('.stage-character').evaluate(el=>getComputedStyle(el).scale);
+   expect(scale).toBe(locale==='en'?'-1 1':'none');
    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width);
    await page.screenshot({animations:'disabled',path:`${shots}/results-${locale}-${size.label}.png`});
   }

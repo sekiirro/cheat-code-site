@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type Dispatch, type FormEvent, type PointerEvent, type SetStateAction } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, ImageOff } from 'lucide-react';
+import { Activity, ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Dumbbell, ImageOff, Scale, Target } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import type { Locale } from '../content';
 import { dictionaries } from '../content';
@@ -39,14 +39,13 @@ export function CalculatorPage({ locale,t,answers,setAnswers }: Props) {
   const c=calculatorCopy[locale];
   const text=(key:string)=>key in c?c[key as keyof typeof c]:translated(t,key);
   const [step,setStep]=useState(()=>{
-    const order=['sex','ageYears','heightCm','weightKg','bodyFatRange','goal','budget','trainingDays','sessionDuration','trainingType','occupation',...(answers.goal==='miniCut'?['miniCutSafety']:[])];
+    const order=['sex','ageYears','heightCm','weightKg','bodyFatRange','goal','budget','trainingDays','sessionDuration','trainingType','occupation'];
     const support=CALCULATOR_CONFIG.supported;
     const limits={ageYears:[support.ageYears.min,support.ageYears.max,true],heightCm:[support.heightCm.min,support.heightCm.max,false],weightKg:[support.weightKg.min,support.weightKg.max,false],trainingDays:[support.trainingDays.min,support.trainingDays.max,true]} as const;
     const valid=(key:string)=>{
       if(key==='sex')return answers.sex==='male'||answers.sex==='female';
       if(key==='bodyFatRange')return Boolean(answers.bodyFatRange&&answers.bodyFatVisualId&&Number.isFinite(Number(answers.bodyFatPercentage)));
       if(key==='goal')return answers.goal==='bulk'||answers.goal==='cut'||answers.goal==='miniCut';
-      if(key==='miniCutSafety')return answers.miniCutSafety==='clear'||answers.miniCutSafety==='needs-guidance';
       if(key==='budget')return answers.budget==='low'||answers.budget==='any';
       if(key==='sessionDuration')return Number(answers.trainingDays)===0||['under30','30to60','over60'].includes(answers.sessionDuration??'');
       if(key==='trainingType')return Number(answers.trainingDays)===0?(!answers.trainingType||answers.trainingType==='none'):['resistance','cardio','mixed'].includes(answers.trainingType??'');
@@ -121,14 +120,14 @@ export function CalculatorPage({ locale,t,answers,setAnswers }: Props) {
   const validity=[
     answers.sex==='male'||answers.sex==='female',
     rangeValid(answers.ageYears,CALCULATOR_CONFIG.supported.ageYears.min,CALCULATOR_CONFIG.supported.ageYears.max,true),rangeValid(answers.heightCm,CALCULATOR_CONFIG.supported.heightCm.min,CALCULATOR_CONFIG.supported.heightCm.max),rangeValid(answers.weightKg,CALCULATOR_CONFIG.supported.weightKg.min,CALCULATOR_CONFIG.supported.weightKg.max),
-    Boolean(answers.bodyFatRange&&answers.bodyFatVisualId&&rangeValid(answers.bodyFatPercentage,CALCULATOR_CONFIG.supported.bodyFatPercent.min,CALCULATOR_CONFIG.supported.bodyFatPercent.max)),answers.goal==='bulk'||answers.goal==='cut'||answers.goal==='miniCut',answers.budget==='low'||answers.budget==='any',
+    Boolean(answers.bodyFatRange&&answers.bodyFatVisualId&&rangeValid(answers.bodyFatPercentage,CALCULATOR_CONFIG.supported.bodyFatPercent.min,CALCULATOR_CONFIG.supported.bodyFatPercent.max)),(answers.goal==='bulk'&&answers.sex==='male'&&Number(answers.bodyFatPercentage)>=CALCULATOR_CONFIG.bodyFat.maleBulkRestrictionPercent)?false:answers.goal==='bulk'||answers.goal==='cut'||answers.goal==='miniCut',answers.budget==='low'||answers.budget==='any',
     rangeValid(answers.trainingDays,CALCULATOR_CONFIG.supported.trainingDays.min,CALCULATOR_CONFIG.supported.trainingDays.max,true),
     Number(answers.trainingDays)===0||['under30','30to60','over60'].includes(answers.sessionDuration??''),
     (Number(answers.trainingDays)===0&&(!answers.trainingType||answers.trainingType==='none'))||(Number(answers.trainingDays)>0&&['resistance','cardio','mixed'].includes(answers.trainingType??'')),
     ['sedentary','light','moderate','demanding'].includes(answers.occupation??''),
-    answers.goal==='miniCut'?(answers.miniCutSafety==='clear'||answers.miniCutSafety==='needs-guidance'):true,
   ];
   const allValid=validity.every(Boolean);
+  const bulkRestricted=step===5&&answers.goal==='bulk'&&answers.sex==='male'&&Number(answers.bodyFatPercentage)>=CALCULATOR_CONFIG.bodyFat.maleBulkRestrictionPercent;
 
   const questions=[
     {id:'sex',title:'calcSexQuestion',help:'calcSexHelp'}, {id:'ageYears',title:'calcAgeQuestion',help:'calcAgeHelp'},
@@ -138,7 +137,6 @@ export function CalculatorPage({ locale,t,answers,setAnswers }: Props) {
     {id:'sessionDuration',title:'durationQuestion',help:'durationHelp'}, {id:'trainingType',title:'trainingTypeQuestion',help:'trainingTypeHelp'},
     {id:'occupation',title:'calcOccupationQuestion',help:'calcOccupationHelp'},
   ];
-  if(answers.goal==='miniCut')questions.push({id:'miniCutSafety',title:'miniCutSafetyQuestion',help:'miniCutSafetyHelp'});
 
   const goNext=(event:FormEvent)=>{
     event.preventDefault();
@@ -175,12 +173,7 @@ export function CalculatorPage({ locale,t,answers,setAnswers }: Props) {
     setShowResults(true);setEditingExisting(false);window.scrollTo(0,0);
   };
   const editGoal=()=>{setShowResults(false);setEditingExisting(true);setStep(5);window.scrollTo(0,0);};
-  if(showResults&&calculationError==='bulk-restriction') return <main className="stage calculator-stage" data-testid="calc-bulk-restriction">
-    <div className="calculator-shell calc-guidance-card" role="status">
-      <p className="eyebrow">{t.calcEyebrow}</p><h1>{c.bulkRestrictionTitle}</h1><p>{c.bulkRestrictionBody}</p>
-        <div className="calc-guidance-actions"><button type="button" className="pill" onClick={()=>chooseAlternateGoal('cut')}>{c.switchToCutting}</button><button type="button" className="text-button" onClick={editGoal}>{c.changeGoal}</button></div>
-    </div>
-  </main>;
+  useEffect(()=>{if(showResults&&calculationError==='bulk-restriction'){setShowResults(false);setEditingExisting(true);setStep(5);}},[showResults,calculationError]);
   if(showResults&&calculationError==='needs-review') return <main className="stage calculator-stage" data-testid="calc-needs-review">
     <div className="calculator-shell calc-guidance-card" role="alert"><p className="eyebrow">{t.calcEyebrow}</p><h1>{c.needsReviewTitle}</h1><p>{c.needsReviewBody}</p><button type="button" className="text-button" onClick={editAnswers}>{t.calcEdit}</button></div>
   </main>;
@@ -225,9 +218,11 @@ export function CalculatorPage({ locale,t,answers,setAnswers }: Props) {
     const formatExact=(value:number,digits=1)=>formatFlexibleNumber(locale,value,digits);
     const goalLabel=result.input.goal==='bulk'?t.calcBulk:result.input.goal==='cut'?t.calcCut:c.miniCutGoal;
     const activityLabel=text(({sedentary:'activitySedentary',light:'activityLight',moderate:'activityModerate','very-active':'activityVeryActive',extreme:'activityExtreme'} as const)[result.activity.band]);
-    const durationLabel=selectedDuration;
-    const trainingTypeLabel=selectedTrainingType;
-    const occupationLabel=translated(t,({sedentary:'calcSedentary',light:'calcLight',moderate:'calcModerate',demanding:'calcDemanding'} as const)[result.input.occupation]);
+    const calorieDifference=result.targetKcal-result.tdeeKcal;
+    const calorieDifferencePercent=result.tdeeKcal===0?0:Math.abs(calorieDifference)/result.tdeeKcal*100;
+    const comparisonMax=Math.max(result.targetKcal,result.tdeeKcal);
+    const donutCircumference=2*Math.PI*42;
+    const macroColors={protein:'var(--cc-accent-hover)',carbohydrates:'#B8C6C4',fat:'#7D8A98'} as const;
     const goalCopy=result.input.goal==='miniCut'
       ? {title:c.miniCutCaloriesTitle,explanation:c.miniCutFeasibleDisclaimer}
       : result.input.goal==='cut'
@@ -237,69 +232,67 @@ export function CalculatorPage({ locale,t,answers,setAnswers }: Props) {
         : {title:t.calcTargetMaintenanceTitle,explanation:t.calcTargetMaintenanceExplanation};
     return <motion.main id="main" tabIndex={-1} className="stage calculator-stage" data-testid="calculator-results" data-goal={result.input.goal} data-mini-cut-feasible={result.input.goal==='miniCut'?String(result.miniCut?.feasible):undefined} data-body-fat-range={result.input.bodyFatRange} data-body-fat-midpoint={result.bodyFatMidpoint} data-body-fat-percentage={result.input.bodyFatPercentage} data-equation={result.equation} data-activity-factor={result.activity.factor} data-protein-multiplier={result.proteinMultiplier} data-protein-basis={result.proteinBasis} initial={{opacity:0,y:reducedMotion?0:8}} animate={{opacity:1,y:0}} transition={{duration:reducedMotion?0.1:0.22,ease:[0.22,1,0.36,1]}}>
       <div className="calculator-shell calc-results-shell">
-        <header className="calc-page-heading"><div><p className="eyebrow">{t.calcEyebrow}</p><h1>{t.calcResultTitle}</h1><p className="helper">{t.calcResultIntro}</p></div><button type="button" className="text-button calc-edit" onClick={editAnswers}><ArrowLeft size={16}/>{t.calcEdit}</button></header>
-        <div className="calc-result-list" aria-label={t.calcResultTitle}>
-          <section className="calc-result-card calc-result-card--maintenance" aria-labelledby="calc-maintenance-title">
-            <div><h2 id="calc-maintenance-title">{t.calcMaintenanceLabel}</h2><p>{t.calcMaintenanceExplanation}</p></div>
-            <strong data-testid="calc-tdee" data-exact-value={result.tdeeKcal}><bdi dir="ltr">{format(result.tdeeKcal)} <span>{t.calcCalorieTargetUnit}</span></bdi></strong>
-          </section>
-          <section className="calc-result-card calc-result-card--primary" aria-labelledby="calc-target-title">
-            <p className="calc-result-label">{t.calcDailyTarget}</p>
+        <header className="calc-page-heading"><div><h1>{t.calcResultTitle}</h1><p className="helper">{t.calcResultIntro}</p></div><button type="button" className="text-button calc-edit" onClick={editAnswers}><ArrowLeft size={16}/>{t.calcEdit}</button></header>
+        <section className="calc-dashboard-hero" aria-labelledby="calc-target-title">
+          <div className="calc-dashboard-target">
+            <span className="calc-result-label"><Target aria-hidden="true" size={14}/>{goalLabel}</span>
             <h2 id="calc-target-title">{goalCopy.title}</h2>
-            <strong className="calc-primary-value" data-testid="calc-target" data-exact-value={result.targetKcal}><bdi dir="ltr">{format(result.targetKcal)} <span>{t.calcCalorieTargetUnit}</span></bdi></strong>
+            <strong className="calc-primary-value" data-testid="calc-target" data-exact-value={result.targetKcal}><bdi dir="ltr">{format(result.targetKcal)}</bdi></strong>
+            <span className="calc-target-unit">{t.calcCalorieTargetUnit}</span>
             <p>{goalCopy.explanation}</p>
+          </div>
+          <dl className="calc-goal-summary" aria-label={t.calcResultTitle}>
+            <div><dt><Target aria-hidden="true"/>{c.selectedGoal}</dt><dd>{goalLabel}</dd></div>
+            <div><dt><Scale aria-hidden="true"/>{locale==='ar'?'الوزن الحالي':'Current weight'}</dt><dd><bdi dir="ltr">{formatExact(result.input.weightKg)} kg</bdi></dd></div>
+            <div><dt><Activity aria-hidden="true"/>{locale==='ar'?'نسبة الدهون المقدرة':'Estimated body fat'}</dt><dd><bdi dir="ltr">{formatExact(result.bodyFatMidpoint)}%</bdi></dd></div>
+            <div><dt><Dumbbell aria-hidden="true"/>{locale==='ar'?'مستوى النشاط':'Activity level'}</dt><dd>{activityLabel}</dd></div>
+          </dl>
+        </section>
+        <div className="calc-dashboard-grid">
+          <section className="calc-result-card calc-comparison" aria-labelledby="calc-comparison-title">
+            <div className="calc-section-heading"><div><h2 id="calc-comparison-title">{t.calcMaintenanceLabel}</h2><p>{t.calcMaintenanceExplanation}</p></div><span className="calc-difference" dir="ltr">{calorieDifference>=0?'+':'−'}{format(Math.abs(calorieDifference))} kcal</span></div>
+            <div className="calc-comparison-chart" role="img" aria-label={`${t.calcMaintenanceLabel}: ${format(result.tdeeKcal)} kcal. ${goalCopy.title}: ${format(result.targetKcal)} kcal.`}>
+              <div className="calc-comparison-row"><div><span>{t.calcMaintenanceLabel}</span><strong data-testid="calc-tdee" data-exact-value={result.tdeeKcal}><bdi dir="ltr">{format(result.tdeeKcal)} kcal</bdi></strong></div><i><b style={{width:`${result.tdeeKcal/comparisonMax*100}%`}}/></i></div>
+              <div className="calc-comparison-row calc-comparison-row--target"><div><span>{t.calcDailyTarget}</span><strong><bdi dir="ltr">{format(result.targetKcal)} kcal</bdi></strong></div><i><b style={{width:`${result.targetKcal/comparisonMax*100}%`}}/></i></div>
+            </div>
+            <p className="calc-comparison-delta">{formatExact(calorieDifferencePercent)}% {locale==='ar'?'من سعرات الثبات':'of maintenance'}</p>
           </section>
+          <section className="calc-result-card calc-macro-dashboard" aria-labelledby="calc-macros-title">
+            <div className="calc-section-heading"><div><h2 id="calc-macros-title">{t.calcMacrosTitle}</h2><p>{t.calcDailyTarget}</p></div></div>
+            <div className="calc-macro-dashboard-content">
+              <div className="calc-macro-chart-wrap">
+                <svg className="calc-macro-chart" viewBox="0 0 100 100" role="img" aria-label={t.calcMacrosTitle}>
+                  <title>{t.calcMacrosTitle}</title>
+                  <desc>{macroRows.map(macro=>`${macro.label}: ${formatExact(macro.share*100)}%`).join(', ')}</desc>
+                  <circle className="calc-macro-chart-track" cx="50" cy="50" r="42"/>
+                  {macroRows.reduce((segments,macro,index)=>{
+                    const offset=index===0?0:segments[index-1].offset+segments[index-1].length;
+                    const length=Math.max(0,macro.share)*donutCircumference;
+                    segments.push({key:macro.key,offset,length});
+                    return segments;
+                  },[] as {key:string;offset:number;length:number}[]).map(segment=><circle key={segment.key} className={`calc-macro-chart-segment calc-macro-chart-segment--${segment.key}`} cx="50" cy="50" r="42" stroke={macroColors[segment.key as keyof typeof macroColors]} strokeDasharray={`${segment.length} ${donutCircumference}`} strokeDashoffset={-segment.offset}/>) }
+                </svg>
+                <span className="calc-macro-chart-center"><strong>{format(result.targetKcal)}</strong><small>kcal</small></span>
+              </div>
+              <div className="calc-macro-list">{macroRows.map(macro=><div key={macro.key} className={`calc-macro-row calc-macro-row--${macro.key}`} data-testid={`calc-macro-${macro.key}`} data-exact-grams={macro.value} data-exact-kcal={macro.kcal} data-exact-share={macro.share}>
+                <span className="calc-macro-name"><i style={{backgroundColor:macroColors[macro.key]}}/>{macro.label}</span><strong><bdi dir="ltr">{formatExact(macro.value)} {t.calcGramsPerDay}</bdi></strong><small>{formatExact(macro.share*100)}%</small>
+              </div>)}</div>
+            </div>
+          </section>
+        </div>
+        <div className="calc-support-grid">
           {result.estimatedWeeklyChangeKg!==null&&<section className="calc-result-card calc-result-card--weekly" aria-label={t.calcWeeklyEstimateLabel}>
             <h2>{result.input.goal==='miniCut'?c.miniCutWeeklyRate:t.calcWeeklyEstimateLabel}</h2>
             <strong data-testid="calc-weekly-change" data-exact-value={result.estimatedWeeklyChangeKg}>{result.input.goal==='miniCut'?replaceTokens(c.miniCutWeeklyValue,{value:format(result.estimatedWeeklyChangeKg,1)}):replaceTokens(result.input.goal==='cut'?t.calcWeeklyCut:t.calcWeeklyBulk,{value:format(result.estimatedWeeklyChangeKg,1)})}</strong>
             <p>{t.calcWeeklyApproximation}{result.input.goal==='bulk'?` ${t.calcTotalWeightGainNote}`:''}</p>
           </section>}
-          {result.input.goal==='miniCut'&&result.miniCut&&<section className="calc-result-card calc-method-details" aria-label={c.miniCutTheoreticalIntro}>
-            <h2>{c.miniCutTheoreticalIntro}</h2><dl>
-              <div><dt>{c.miniCutCurrentBodyFat}</dt><dd><bdi dir="ltr">{formatFlexibleNumber(locale,result.bodyFatMidpoint)}%</bdi></dd></div>
-              <div><dt>{c.miniCutTargetWeight}</dt><dd><bdi dir="ltr">{formatFlexibleNumber(locale,result.miniCut.targetWeightKg)} kg</bdi></dd></div>
-              <div><dt>{c.miniCutRequiredLoss}</dt><dd><bdi dir="ltr">{formatFlexibleNumber(locale,result.miniCut.requiredWeightLossKg)} kg</bdi></dd></div>
-              <div><dt>{c.miniCutDuration}</dt><dd>{c.sixWeeks}</dd></div>
-              <div><dt>{c.miniCutWeeklyRate}</dt><dd><bdi dir="ltr">{formatFlexibleNumber(locale,result.miniCut.weeklyRequiredLossKg)} kg ({formatFlexibleNumber(locale,result.miniCut.weeklyRequiredLossPercent)}%)</bdi></dd></div>
-              <div><dt>{c.miniCutDailyDeficit}</dt><dd data-testid="calc-mini-daily-deficit" data-exact-value={result.miniCut.requiredDailyDeficitKcal}><bdi dir="ltr">{formatNumber(locale,result.miniCut.requiredDailyDeficitKcal)} kcal/day</bdi></dd></div>
-            </dl><p>{c.miniCutFeasibleDisclaimer}</p>
-          </section>}
-          <section className="calc-result-card calc-result-card--macros" aria-labelledby="calc-macros-title">
-            <h2 id="calc-macros-title">{t.calcMacrosTitle}</h2>
-            <div className="calc-macro-list">{macroRows.map(macro=><div key={macro.key} className="calc-macro-row" data-testid={`calc-macro-${macro.key}`} data-exact-grams={macro.value} data-exact-kcal={macro.kcal} data-exact-share={macro.share}>
-              <span>{macro.label}</span><strong><bdi dir="ltr">{formatExact(macro.value)} {t.calcGramsPerDay}</bdi></strong>
-            </div>)}</div>
-          </section>
           <section className="calc-result-card calc-result-card--fiber" aria-labelledby="calc-fiber-title">
             <div><h2 id="calc-fiber-title">{t.calcFiber}</h2><p className="calc-result-kicker">{t.calcForGutHealth}</p><p>{t.calcFiberExplanation}</p><small>{t.calcFiberBasis}</small></div>
             <strong data-testid="calc-fiber" data-exact-value={result.fiberGrams}><bdi dir="ltr">{formatExact(result.fiberGrams)} {t.calcGramsPerDay}</bdi></strong>
           </section>
         </div>
-        <section className="calc-result-card calc-method-details" aria-labelledby="calc-details-title">
-          <h2 id="calc-details-title">{c.resultDetails}</h2>
-          <dl>
-            <div><dt>{c.selectedGoal}</dt><dd>{goalLabel}</dd></div>
-            <div><dt>{c.bodyFatEstimate}</dt><dd>{formatExact(result.bodyFatMidpoint)}%</dd></div>
-            <div><dt>{c.fatMass}</dt><dd>{formatExact(result.fatMassKg)} kg</dd></div>
-            <div><dt>{c.leanMass}</dt><dd>{formatExact(result.leanBodyMassKg)} kg</dd></div>
-            <div><dt>{c.restingMetabolism}</dt><dd>{format(result.bmrKcal)} kcal/day</dd></div>
-            <div><dt>{c.selectedEquation}</dt><dd>{result.equation==='mifflin-st-jeor'?c.mifflinMethod:c.katchMethod}</dd></div>
-            {result.equation==='katch-mcardle'&&<div><dt>{c.mifflinReference}</dt><dd>{format(result.mifflinReferenceKcal)} kcal/day</dd></div>}
-            <div><dt>{c.activityInputs}</dt><dd>{activityLabel} · {result.input.trainingDays} {t.calcDays} · {durationLabel} · {trainingTypeLabel} · {occupationLabel}</dd></div>
-            <div><dt>{c.activityMultiplier}</dt><dd>×{formatExact(result.activity.factor,3)}</dd></div>
-            <div><dt>{c.proteinRate}</dt><dd>{formatExact(result.proteinMultiplier)} {c.gramsPerKg}</dd></div>
-            <div><dt>{c.proteinBase}</dt><dd>{result.proteinBasis==='total-body-weight'?t.calcTotalWeight:t.calcLeanWeight}</dd></div>
-            <div><dt>{c.fatAllocation}</dt><dd>{formatExact(result.fat.shareOfTarget*100)}%</dd></div>
-          </dl>
-          <p>{c.boundaryNote}</p>
-          <p>{c.activityMethod}</p>
-          <p>{c.proteinContext}</p>
-          <p>{c.roundingNote}</p>
-        </section>
         {result.input.goal==='miniCut'&&<aside className="calc-guidance-note" role="note"><strong>{c.miniCutBudgetLabel}</strong><p>{result.input.budget==='any'?c.miniCutBudgetAny:c.miniCutBudgetLow}</p></aside>}
         {result.needsProfessionalReview&&<aside className="calc-guidance-note" role="note"><strong>{c.lowCaloriesTitle}</strong><p>{c.lowCaloriesBody}</p></aside>}
-        <aside className="calc-guidance-note" role="note"><p>{c.healthConsult}</p></aside>
-        <p className="calc-disclaimer">{t.calcEstimateDisclaimer} {c.estimatesOnly}</p>
         <section className="calc-contact-panel" aria-labelledby="calc-contact-heading">
           <div><h2 id="calc-contact-heading">{t.calcContactTitle}</h2><p>{t.calcContactHelp}</p></div>
           {!contactOpen?<button type="button" className="pill calc-whatsapp-cta" onClick={()=>setContactOpen(true)}>{t.calcWhatsAppCta}<ArrowRight size={18}/></button>:<div className="calc-contact-form">
@@ -315,10 +308,10 @@ export function CalculatorPage({ locale,t,answers,setAnswers }: Props) {
 
   const question=[
     'calcSexQuestion','calcAgeQuestion','calcHeightQuestion','calcWeightQuestion','calcBodyFatQuestion','calcGoalQuestion','calcBudgetQuestion','calcTrainingQuestion','durationQuestion','trainingTypeQuestion','calcOccupationQuestion',
-  ][step]??(step===11?'miniCutSafetyQuestion':'');
+  ][step]??'';
   const helper=[
     'calcSexHelp','calcAgeHelp','calcHeightHelp','calcWeightHelp','calcBodyFatHelp','calcGoalHelp','calcBudgetHelp','calcTrainingHelp','durationHelp','trainingTypeHelp','calcOccupationHelp',
-  ][step]??(step===11?'miniCutSafetyHelp':'');
+  ][step]??'';
   const percent=(step+1)/questions.length*100;
   const supported=CALCULATOR_CONFIG.supported;
   const numericFields=step===1?[{id:'ageYears',min:supported.ageYears.min,max:supported.ageYears.max,decimals:false,label:'calcAgeQuestion'}]:step===2?[{id:'heightCm',min:supported.heightCm.min,max:supported.heightCm.max,decimals:true,label:'calcHeightQuestion'}]:step===3?[{id:'weightKg',min:supported.weightKg.min,max:supported.weightKg.max,decimals:true,label:'calcWeightQuestion'}]:[];
@@ -329,7 +322,6 @@ export function CalculatorPage({ locale,t,answers,setAnswers }: Props) {
     8:[{value:'under30',label:'under30'},{value:'30to60',label:'from30to60'},{value:'over60',label:'over60'}],
     9:[{value:'resistance',label:'resistance'},{value:'cardio',label:'cardio'},{value:'mixed',label:'mixed'},{value:'none',label:'noTraining'}],
     10:[{value:'sedentary',label:'calcSedentary'},{value:'light',label:'calcLight'},{value:'moderate',label:'calcModerate'},{value:'demanding',label:'calcDemanding'}],
-    11:[{value:'clear',label:'miniCutSafetyClear'},{value:'needs-guidance',label:'miniCutSafetyReview'}],
   };
   const field=numericFields[0];
   const invalidValue=field?Boolean(answers[field.id])&&!rangeValid(answers[field.id],field.min,field.max,!field.decimals):false;
@@ -396,22 +388,20 @@ export function CalculatorPage({ locale,t,answers,setAnswers }: Props) {
                 <button className="calc-icon-control calc-visual-nav" type="button" aria-label={t.calcNextReference} onClick={()=>selectVisualIndex(visualSlide+1)}><ChevronRight size={19}/></button>
               </div>
               <div className="calc-bodyfat-mobile-controls"><button type="button" className="text-button" onClick={()=>selectVisualIndex(visualSlide-1)}><ArrowLeft size={16}/>{t.calcPreviousReference}</button><button type="button" className="text-button" onClick={()=>selectVisualIndex(visualSlide+1)}>{t.calcNextReference}<ArrowRight size={16}/></button></div>
-              <p className="calc-field-help">{replaceTokens(c.bodyFatSelected,{value:formatFlexibleNumber(locale,Number(answers.bodyFatPercentage??activeVisual.referencePercent??0),1)})}</p>
+
             </section>}
-            {field&&step===2&&<div className="calc-number-field"><span className="calc-unit-label">{c.heightUnits}</span><div className="calc-unit-toggle" role="group" aria-label={c.heightUnits}><button type="button" aria-pressed={heightUnit==='cm'} onClick={()=>setHeightUnit('cm')}>{c.centimeters}</button><button type="button" aria-pressed={heightUnit==='ftin'} onClick={()=>setHeightUnit('ftin')}>{c.feetInches}</button></div>{heightUnit==='cm'?<label className="input-label" htmlFor="calc-heightCm">{translated(t,field.label)}<div className="calc-number-input-wrap"><input id="calc-heightCm" name="heightCm" type="text" inputMode="decimal" autoComplete="off" maxLength={12} value={answers.heightCm??''} aria-invalid={errorVisible} aria-describedby={errorVisible?'calc-error-heightCm':'calc-help-heightCm'} onChange={event=>change('heightCm',normalizeNumber(event.target.value))} onBlur={()=>setTouched(previous=>({...previous,heightCm:true}))}/><span>{c.centimeters}</span></div></label>:<div className="calc-imperial-height"><label className="input-label" htmlFor="calc-heightFeet">{c.feet}<input id="calc-heightFeet" name="heightFeet" type="text" inputMode="numeric" value={answers.heightFeet??String(heightParts.feet)} onChange={event=>setImperialHeight('heightFeet',event.target.value)} /></label><label className="input-label" htmlFor="calc-heightInches">{c.inches}<input id="calc-heightInches" name="heightInches" type="text" inputMode="decimal" value={answers.heightInches??heightParts.inches.toFixed(1)} onChange={event=>setImperialHeight('heightInches',event.target.value)} /></label></div>}<p id="calc-help-heightCm" className="calc-field-help">{translated(t,field.label)} · {translated(t,helper)}</p>{errorVisible&&<p id="calc-error-heightCm" className="calc-inline-error" role="alert">{t.invalid}</p>}</div>}
-            {field&&step===3&&<div className="calc-number-field"><span className="calc-unit-label">{c.weightUnits}</span><div className="calc-unit-toggle" role="group" aria-label={c.weightUnits}><button type="button" aria-pressed={weightUnit==='kg'} onClick={()=>setWeightUnit('kg')}>{c.kilograms}</button><button type="button" aria-pressed={weightUnit==='lb'} onClick={()=>setWeightUnit('lb')}>{c.pounds}</button></div><label className="input-label" htmlFor="calc-weightKg">{translated(t,field.label)}<div className="calc-number-input-wrap"><input id="calc-weightKg" name="weightKg" type="text" inputMode="decimal" autoComplete="off" maxLength={12} value={displayedWeight} aria-invalid={errorVisible} aria-describedby={errorVisible?'calc-error-weightKg':'calc-help-weightKg'} onChange={event=>setDisplayedWeight(event.target.value)} onBlur={()=>setTouched(previous=>({...previous,weightKg:true}))}/><span>{weightUnit==='lb'?c.pounds:c.kilograms}</span></div></label><p id="calc-help-weightKg" className="calc-field-help">{translated(t,helper)}</p>{errorVisible&&<p id="calc-error-weightKg" className="calc-inline-error" role="alert">{t.invalid}</p>}</div>}
-            {field&&step===1&&<div className="calc-number-field"><label className="input-label" htmlFor="calc-ageYears">{translated(t,field.label)}<div className="calc-number-input-wrap"><input id="calc-ageYears" name="ageYears" type="text" inputMode="numeric" autoComplete="off" maxLength={12} value={answers.ageYears??''} aria-invalid={errorVisible} aria-describedby={ageTooYoung?'calc-age-error':'calc-help-ageYears'} onChange={event=>change('ageYears',normalizeNumber(event.target.value))} onBlur={()=>setTouched(previous=>({...previous,ageYears:true}))}/></div></label><p id="calc-help-ageYears" className="calc-field-help">{translated(t,helper)}</p>{errorVisible&&<p id="calc-age-error" className="calc-inline-error" role="alert">{ageTooYoung?c.ageAdultOnly:t.invalid}</p>}</div>}
+            {field&&step===2&&<div className="calc-number-field"><span className="calc-unit-label">{c.heightUnits}</span><div className="calc-unit-toggle" role="group" aria-label={c.heightUnits}><button type="button" aria-pressed={heightUnit==='cm'} onClick={()=>setHeightUnit('cm')}>{c.centimeters}</button><button type="button" aria-pressed={heightUnit==='ftin'} onClick={()=>setHeightUnit('ftin')}>{c.feetInches}</button></div>{heightUnit==='cm'?<label className="input-label" htmlFor="calc-heightCm">{translated(t,field.label)}<div className="calc-number-input-wrap"><input id="calc-heightCm" name="heightCm" type="text" inputMode="decimal" autoComplete="off" maxLength={12} value={answers.heightCm??''} aria-invalid={errorVisible} aria-describedby={errorVisible?'calc-error-heightCm':undefined} onChange={event=>change('heightCm',normalizeNumber(event.target.value))} onBlur={()=>setTouched(previous=>({...previous,heightCm:true}))}/><span>{c.centimeters}</span></div></label>:<div className="calc-imperial-height"><label className="input-label" htmlFor="calc-heightFeet">{c.feet}<input id="calc-heightFeet" name="heightFeet" type="text" inputMode="numeric" value={answers.heightFeet??String(heightParts.feet)} onChange={event=>setImperialHeight('heightFeet',event.target.value)} /></label><label className="input-label" htmlFor="calc-heightInches">{c.inches}<input id="calc-heightInches" name="heightInches" type="text" inputMode="decimal" value={answers.heightInches??heightParts.inches.toFixed(1)} onChange={event=>setImperialHeight('heightInches',event.target.value)} /></label></div>}{errorVisible&&<p id="calc-error-heightCm" className="calc-inline-error" role="alert">{t.invalid}</p>}</div>}
+            {field&&step===3&&<div className="calc-number-field"><span className="calc-unit-label">{c.weightUnits}</span><div className="calc-unit-toggle" role="group" aria-label={c.weightUnits}><button type="button" aria-pressed={weightUnit==='kg'} onClick={()=>setWeightUnit('kg')}>{c.kilograms}</button><button type="button" aria-pressed={weightUnit==='lb'} onClick={()=>setWeightUnit('lb')}>{c.pounds}</button></div><label className="input-label" htmlFor="calc-weightKg">{translated(t,field.label)}<div className="calc-number-input-wrap"><input id="calc-weightKg" name="weightKg" type="text" inputMode="decimal" autoComplete="off" maxLength={12} value={displayedWeight} aria-invalid={errorVisible} aria-describedby={errorVisible?'calc-error-weightKg':undefined} onChange={event=>setDisplayedWeight(event.target.value)} onBlur={()=>setTouched(previous=>({...previous,weightKg:true}))}/><span>{weightUnit==='lb'?c.pounds:c.kilograms}</span></div></label>{errorVisible&&<p id="calc-error-weightKg" className="calc-inline-error" role="alert">{t.invalid}</p>}</div>}
+            {field&&step===1&&<div className="calc-number-field"><label className="input-label" htmlFor="calc-ageYears">{translated(t,field.label)}<div className="calc-number-input-wrap"><input id="calc-ageYears" name="ageYears" type="text" inputMode="numeric" autoComplete="off" maxLength={12} value={answers.ageYears??''} aria-invalid={errorVisible} aria-describedby={errorVisible?'calc-age-error':undefined} onChange={event=>change('ageYears',normalizeNumber(event.target.value))} onBlur={()=>setTouched(previous=>({...previous,ageYears:true}))}/></div></label>{errorVisible&&<p id="calc-age-error" className="calc-inline-error" role="alert">{ageTooYoung?c.ageAdultOnly:t.invalid}</p>}</div>}
             {optionChoices.length>0&&<fieldset className={`calc-choice-grid calc-choice-grid-${step}`}><legend className="sr-only">{text(question)}</legend>{optionChoices.filter(option=>step!==9||(Number(answers.trainingDays)===0?option.value==='none':option.value!=='none')).map((option,index)=>{
               const selected=answers[questions[step].id]===option.value;
               return <label className={`answer calc-answer ${selected?'selected':''}`} key={option.value}><input type="radio" name={questions[step].id} value={option.value} checked={selected} onChange={()=>change(questions[step].id,option.value)}/><span className="choice-number">{formatNumber(locale,index+1).padStart(2,'0')}</span><span className="answer-copy">{option.label.startsWith('calcDay_')?<><span>{formatNumber(locale,Number(option.value))}</span><small>{t.calcDays}</small></>:<span>{text(option.label)}</span>}</span><span className="check">{selected?<Check size={16}/>:<span aria-hidden="true"/>}</span></label>;
             })}</fieldset>}
-            {step===5&&answers.goal==='miniCut'&&<p className="calc-field-help">{c.miniCutGoalHelp}</p>}
+            {bulkRestricted&&<aside className="calc-guidance-note calc-bulk-warning" role="alert"><strong>{c.bulkRestrictionTitle}</strong><p>{c.bulkRestrictionBody}</p></aside>}
 
           </motion.section>
         </AnimatePresence>
         {step===questions.length-1&&calculationError&&<p className="calc-inline-error" role="alert">{calculationError==='needs-review'?c.macroReview:t.invalid}</p>}
-        {step===5&&answers.goal==='miniCut'&&<p className="calc-guidance-note">{c.miniCutBudgetAny}</p>}
-        {step===6&&answers.goal==='miniCut'&&answers.budget==='low'&&<p className="calc-guidance-note">{c.miniCutBudgetLow}</p>}
         <div className="quiz-actions questionnaire-actions calc-actions"><button type="button" className="text-button back-action" onClick={goBack}>{buttonDirection('back')} {t.back}</button><button type="submit" className="pill next-action" disabled={!validity[step]}>{step===questions.length-1?(editingExisting?t.calcRecalculate:t.calcCalculate):t.calcContinue}{buttonDirection('next')}</button></div>
       </form>
 

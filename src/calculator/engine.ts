@@ -226,7 +226,7 @@ export function calculateTargets(input: CalculatorInput): CalculatorResult {
     : mifflinReferenceKcal;
   const activity = estimateActivity(input);
   const tdeeKcal = bmrKcal * activity.factor;
-  if (input.goal === 'bulk' && bodyFatPercentage >= CALCULATOR_CONFIG.bodyFat.equationCutoffPercent) {
+  if (input.goal === 'bulk' && input.sex === 'male' && bodyFatPercentage >= CALCULATOR_CONFIG.bodyFat.maleBulkRestrictionPercent) {
     throw new CalculationError('bulk-restriction', 'Choose cutting or change the goal at this body-fat estimate.');
   }
   const standardProtein = calculateProteinTarget(input, leanBodyMassKg);
@@ -276,8 +276,10 @@ export function inputFromAnswers(answers: Record<string, string>): CalculatorInp
   if (!answers.sex || !answers.bodyFatRange || !answers.goal || !answers.budget || !answers.occupation) return null;
   const sessionDuration = answers.sessionDuration || (trainingDays === 0 ? 'under30' : '');
   const trainingType = answers.trainingType || (trainingDays === 0 ? 'none' : '');
-  const miniCutSafety = answers.goal === 'miniCut' ? answers.miniCutSafety as MiniCutSafety : 'not-applicable';
-  if (!sessionDuration || !trainingType || (answers.goal === 'miniCut' && !['clear', 'needs-guidance'].includes(miniCutSafety))) return null;
+  const miniCutSafety: MiniCutSafety = answers.goal === 'miniCut'
+    ? answers.miniCutSafety === 'needs-guidance' ? 'needs-guidance' : 'clear'
+    : 'not-applicable';
+  if (!sessionDuration || !trainingType) return null;
   const input = {
     sex: answers.sex as BiologicalSex, ageYears: numberFrom(answers, 'ageYears'), heightCm: numberFrom(answers, 'heightCm'), weightKg: numberFrom(answers, 'weightKg'),
     bodyFatRange: answers.bodyFatRange as BodyFatRangeKey, bodyFatPercentage: numberFrom(answers, 'bodyFatPercentage'),

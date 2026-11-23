@@ -11,6 +11,7 @@ export const CALCULATOR_CONFIG = {
   contactName: { minLength: 2, maxLength: 80 },
   bodyFat: {
     equationCutoffPercent: 25,
+    maleBulkRestrictionPercent: 22,
     ranges: [
       { key: 'bf_8_10', lower: 8, upper: 10, lowerInclusive: true, midpoint: 9 },
       { key: 'bf_10_12', lower: 10, upper: 12, lowerInclusive: false, midpoint: 11 },

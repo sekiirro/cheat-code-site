@@ -25,7 +25,7 @@ test('same V4 engine returns every eligible fixed-five route and keeps the entir
  await arnoldCards.first().locator('.result-buy').click();await expect(page).toHaveURL(/pricing/);await expect(page.locator('.split-summary strong')).toContainText('HYPRID CORE CODE');await page.goto('/results');await expect(cards).toHaveCount(5);const hybridCard=cards.filter({hasText:'HYBRID CORE CODE'}).first();await hybridCard.locator('.result-buy').click();await expect(page).toHaveURL(/pricing/);await expect(page.locator('.split-summary strong')).toContainText('HYBRID CORE CODE');await page.goto('/results');await expect(cards).toHaveCount(5);
  const selectedId=await cards.first().getAttribute('data-plan-id');await cards.first().locator('.result-buy').click();await expect(page).toHaveURL(/pricing/);
  await page.locator('.price-card').nth(1).locator('.pricing-action').click();await expect(page.locator('.pro-book-picker')).toBeVisible();
- await page.locator('.pro-book-picker input[value=nutrition]').check({force:true});
+ const nutritionBook=page.locator('.pro-book-picker input[value=nutrition]');await expect(nutritionBook).toBeVisible();await nutritionBook.check();
  const proHref=await page.locator('.price-card').nth(1).locator('.pricing-action').getAttribute('href');expect(proHref).toMatch(/^https:\/\/wa\.me\//);
  let selected=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('cc-draft')??'{}'));
  expect(selected.planId).toBe(selectedId);expect(selected.packageId).toBe('Pro');expect(selected.book).toBe('nutrition');
