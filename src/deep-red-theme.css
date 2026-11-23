@@ -67,6 +67,10 @@ button:disabled { opacity: .48; }
   background: linear-gradient(125deg, #efefef, #d4d4d4);
   color: #171717;
 }
+.calc-answer {
+  background: var(--cc-surface);
+  color: var(--cc-ink);
+}
 .answer.selected {
   border-color: var(--cc-accent);
   background: #e7dec9;
