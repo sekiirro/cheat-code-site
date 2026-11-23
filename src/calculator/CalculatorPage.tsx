@@ -275,7 +275,7 @@ export function CalculatorPage({ locale,t,answers,setAnswers }: Props) {
                 <span className="calc-macro-chart-center"><strong>{format(result.targetKcal)}</strong><small>kcal</small></span>
               </div>
               <div className="calc-macro-list">{macroRows.map(macro=><div key={macro.key} className={`calc-macro-row calc-macro-row--${macro.key}`} data-testid={`calc-macro-${macro.key}`} data-exact-grams={macro.value} data-exact-kcal={macro.kcal} data-exact-share={macro.share}>
-                <span className="calc-macro-name"><i style={{backgroundColor:macroColors[macro.key]}}/>{macro.label}</span><strong><bdi dir="ltr">{formatExact(macro.value)} {t.calcGramsPerDay}</bdi></strong><small>{formatExact(macro.share*100)}%</small>
+                <span className="calc-macro-name"><i style={{backgroundColor:macroColors[macro.key]}}/>{macro.label}</span><strong><bdi dir="ltr">{formatExact(macro.value)} {t.calcGramsPerDay}</bdi></strong>
               </div>)}</div>
             </div>
           </section>

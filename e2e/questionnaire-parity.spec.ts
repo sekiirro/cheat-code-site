@@ -1,9 +1,17 @@
-import {test,expect} from '@playwright/test';
+import {test,expect,type Locator} from '@playwright/test';
 import fs from 'node:fs';
 
 fs.mkdirSync('audit/screenshots',{recursive:true});
 const hasArabic=(value:string)=>/[\u0600-\u06ff]/u.test(value);
 const hasMojibake=(value:string)=>/[\u00c0-\u00ff](?:\u00c0|\u00d8|\u00d9|\u00e2|\u00c2)/u.test(value);
+async function checkAnswerContrast(panel:Locator){
+ const ratios=await panel.locator('.answer').evaluateAll(nodes=>{
+  const luminance=(rgb:string)=>{const c=rgb.match(/[\d.]+/g)!.slice(0,3).map(Number).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2];};
+  const contrast=(a:string,b:string)=>{const [light,dark]=[luminance(a),luminance(b)].sort((x,y)=>y-x);return (light+.05)/(dark+.05);};
+  return nodes.map(node=>{const card=node as HTMLElement,style=getComputedStyle(card),bg=style.backgroundImage==='none'?[style.backgroundColor]:style.backgroundImage.match(/rgb\([^)]*\)/g)??[style.backgroundColor];return {text:Math.min(...bg.map(color=>contrast(getComputedStyle(card.querySelector('.answer-copy')!).color,color))),number:contrast(getComputedStyle(card.querySelector('.choice-number')!).color,bg.at(-1)!),icon:contrast(getComputedStyle(card.querySelector('.check')!).color,bg.at(-1)!),backgroundImage:style.backgroundImage,backgroundColor:style.backgroundColor,foreground:getComputedStyle(card.querySelector('.answer-copy')!).color};});
+ });
+ for(const [index,ratio] of ratios.entries()){expect(ratio.text,`answer ${index+1} text contrast ${JSON.stringify(ratio)}`).toBeGreaterThanOrEqual(4.5);expect(ratio.number,`answer ${index+1} number contrast`).toBeGreaterThanOrEqual(4.5);expect(ratio.icon,`answer ${index+1} icon contrast`).toBeGreaterThanOrEqual(3);}
+}
 
 for(const locale of ['en','ar'] as const){
  test(`questionnaire questions, answers, helpers, validation and state (${locale})`,async({page})=>{
@@ -20,6 +28,7 @@ for(const locale of ['en','ar'] as const){
    const title=await panel.locator('h1').innerText();
    const helper=await panel.locator('.helper').innerText();
    const options=await panel.locator('.answer').allInnerTexts();
+   await checkAnswerContrast(panel);
    const content=[title,helper,...options].join(' ');
    expect(content.trim().length).toBeGreaterThan(0);
    expect(hasMojibake(content),`mojibake in ${locale} question ${step+1}`).toBe(false);
@@ -57,6 +66,8 @@ for(const locale of ['en','ar'] as const){
     if(name==='equipment')await panel.locator('input[value=home]').check({force:true});
     else if(name==='postureConcern'){await panel.locator('input[value=yes]').check({force:true});await expect(panel.locator('.posture-options legend')).toHaveText(locale==='en'?'Select all that apply.':'اختار كل اللي ينطبق عليك.');await expect(panel.getByText(locale==='en'?'Select all that apply.':'اختار كل اللي ينطبق عليك.',{exact:true})).toHaveCount(1);await panel.locator('.posture-options input[type=checkbox]').nth(0).check({force:true});await panel.locator('.posture-options input[type=checkbox]').nth(2).check({force:true});}
     else await panel.locator(`input[name="${name}"]`).first().check({force:true});
+    await page.waitForTimeout(250);
+    await checkAnswerContrast(panel);
    }else{
     const fields=panel.locator('.input-label input');
     const count=await fields.count();
